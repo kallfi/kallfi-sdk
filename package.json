@@ -1,6 +1,6 @@
 {
   "name": "@kallfi/sdk",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "description": "Server-side TypeScript SDK for the Kallfi API.",
   "license": "MIT",
   "type": "module",

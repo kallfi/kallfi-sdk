@@ -528,3 +528,50 @@ def test_exact_webp_preview_sync_and_async_respects_binary_bounds_and_json_error
 
         asyncio.run(verify_async())
         assert seen == ["https://kallfi.com/api/v1/account/actions/getAccountSoulLookPreview"] * 2
+
+
+def test_current_retail_quote_models_and_transport_retain_exact_quote_locator():
+    from kallfi.models import ProductGeneratePricingRequest, ProductGenerateRequest
+
+    pricing_id = "f4711975-a61a-4ab8-a80c-23bf7e222a21"
+    launch_id = "e9e4d466-31ec-46d9-af1e-280859a1aab1"
+    quote_id = "6cbd69fe-3521-4f67-af2e-27d1c12158c7"
+    inputs = {
+        "version": 3,
+        "outputOwner": {"entityId": None},
+        "prompt": "A synthetic fixture scene",
+        "controls": {"modality": "image", "quality": "regular", "durationSeconds": None},
+        "references": [],
+        "postMode": "draft",
+        "anatomyAssist": False,
+    }
+    pricing_model = ProductGeneratePricingRequest.model_validate(inputs)
+    assert pricing_model.postMode.value == "draft"
+    calls = []
+
+    def handler(request):
+        calls.append((
+            request.url.path, request.headers["idempotency-key"], json.loads(request.content)
+        ))
+        if len(calls) == 1:
+            return httpx.Response(200, json={
+                "retailConsentQuoteId": quote_id, "pricingActionId": pricing_id,
+                "upfrontPricingAuthorization": None, "expectedCommercialCommitment": None,
+            })
+        return httpx.Response(202, json={"status": "queued"})
+
+    with httpx.Client(
+        base_url="https://api.kallfi.com", transport=httpx.MockTransport(handler)
+    ) as client:
+        sdk = Kallfi(api_key="fixture", http_client=client)
+        quote = sdk.call("preparePostGeneration", body=inputs, idempotency_key=pricing_id).data
+        launch = dict(inputs, retailConsentQuoteId=quote["retailConsentQuoteId"],
+                      pricingActionId=quote["pricingActionId"])
+        model = ProductGenerateRequest.model_validate(launch)
+        assert str(model.retailConsentQuoteId) == quote_id
+        assert str(model.pricingActionId) == pricing_id
+        sdk.call("generatePost", body=launch, idempotency_key=launch_id)
+    assert calls == [
+        ("/api/v1/posts/generation-pricing", pricing_id, inputs),
+        ("/api/v1/posts/generations", launch_id, launch),
+    ]

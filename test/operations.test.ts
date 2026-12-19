@@ -141,3 +141,30 @@ test('only the exact Soul preview operation accepts bounded WebP bytes and prese
   const ordinary = new Kallfi({apiKey: 'fixture-no-network', fetch: async () => new Response(previewBytes, {headers: {'content-type': 'image/webp'}})});
   await assert.rejects(ordinary.operation('getAccountCreatorPlan', {body:{}}, options), error => error instanceof KallfiApiError && error.code === 'non_json_response');
 });
+
+test('current retail quote handoff keeps the original pricing UUID and a distinct launch UUID', async () => {
+  const pricingActionId = 'f4711975-a61a-4ab8-a80c-23bf7e222a21';
+  const launchActionId = 'e9e4d466-31ec-46d9-af1e-280859a1aab1';
+  const retailConsentQuoteId = '6cbd69fe-3521-4f67-af2e-27d1c12158c7';
+  const input = {
+    version: 3,
+    outputOwner: { entityId: null },
+    prompt: 'A synthetic fixture scene',
+    controls: { modality: 'image', quality: 'regular', durationSeconds: null },
+    references: [],
+    postMode: 'draft',
+    anatomyAssist: false,
+  } satisfies import('../dist/generated.js').ProductGeneratePricingRequest;
+  const calls: Array<{url:string;key:string;body:unknown}> = [];
+  const client = new Kallfi({apiKey:'fixture-no-network', fetch:async(url, init)=>{
+    calls.push({url:String(url),key:(init!.headers as Record<string,string>)['Idempotency-Key']!,body:JSON.parse(init!.body as string)});
+    return new Response(JSON.stringify(calls.length === 1 ? { retailConsentQuoteId, pricingActionId, upfrontPricingAuthorization:null, expectedCommercialCommitment:null } : { status:'queued' }), {headers:{'content-type':'application/json'}});
+  }});
+  const quote = await client.operation<{retailConsentQuoteId:string; pricingActionId:string}>('preparePostGeneration',{body:input},{idempotencyKey:pricingActionId});
+  const launch = {...input, retailConsentQuoteId:quote.data.retailConsentQuoteId, pricingActionId:quote.data.pricingActionId} satisfies import('../dist/generated.js').ProductGenerateRequest;
+  await client.operation('generatePost',{body:launch},{idempotencyKey:launchActionId});
+  assert.deepEqual(calls, [
+    {url:'https://kallfi.com/api/v1/posts/generation-pricing',key:pricingActionId,body:input},
+    {url:'https://kallfi.com/api/v1/posts/generations',key:launchActionId,body:launch},
+  ]);
+});

@@ -1,6 +1,6 @@
 // GENERATED FILE. Do not edit; run npm run generate.
-// OpenAPI snapshot SHA-256: 412cbe17b807fb1149459a00b9372dd8b57093cdd6a3c74c9def425d6ea01262
-export const KALLFI_OPENAPI_SHA256 = "412cbe17b807fb1149459a00b9372dd8b57093cdd6a3c74c9def425d6ea01262";
+// OpenAPI snapshot SHA-256: 6eb9f6007aa0a59ce808fd78c972097b551d164e33bf3df9373412c32d67930c
+export const KALLFI_OPENAPI_SHA256 = "6eb9f6007aa0a59ce808fd78c972097b551d164e33bf3df9373412c32d67930c";
 export const KALLFI_OPERATIONS = {
   "createSoulSourceAsset": {
     "method": "POST",

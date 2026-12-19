@@ -1,6 +1,6 @@
 /* eslint-disable */
 // GENERATED FILE. Do not edit by hand; run `npm run generate`.
-// OpenAPI snapshot SHA-256: 412cbe17b807fb1149459a00b9372dd8b57093cdd6a3c74c9def425d6ea01262
+// OpenAPI snapshot SHA-256: 6eb9f6007aa0a59ce808fd78c972097b551d164e33bf3df9373412c32d67930c
 
 export interface ErrorResponse {
   "error": {
@@ -454,6 +454,22 @@ export interface ProductGenerateRequest {
   "expectedCommercialCommitment"?: Record<string, unknown>;
   "refinementActionId"?: string;
   "refinementPreparationId"?: string;
+  "postMode"?: "publish" | "draft";
+  "anatomyAssist"?: boolean;
+  "retryParentRequestId"?: string;
+  "referenceMediaPreflight"?: {
+  "version": 1;
+  "packageId": string;
+  "bindingFingerprint": string;
+};
+  "retailConsentQuoteId"?: string;
+  "pricingActionId"?: string;
+  "ordinaryRetailConsent"?: {
+  "version": 1;
+  "termsFingerprint": string;
+  "visibleGems": number;
+  "bonusSpendPolicy": "real_only" | "bonus_first_then_bought";
+};
 }
 
 export interface AccountConversationStartBody {
@@ -909,6 +925,14 @@ export interface ProductGeneratePricingRequest {
   "refinementActionId"?: string;
   "refinementPreparationId"?: string;
   "pricingActionId"?: string;
+  "postMode"?: "publish" | "draft";
+  "anatomyAssist"?: boolean;
+  "retryParentRequestId"?: string;
+  "referenceMediaPreflight"?: {
+  "version": 1;
+  "packageId": string;
+  "bindingFingerprint": string;
+};
 }
 
 export type SponsorshipIndependenceCorrectionResolution = "not_required" | "pending" | "corrected" | "already_satisfied" | "refunded_before_correction" | "manual_conflict";
@@ -3488,4 +3512,14 @@ export interface UpdateAccountSoulNsfwCreationModeRequest {
   "nsfwCreationMode": "never" | "only_me" | "only_in_messages" | "always";
 };
   "query"?: Record<string, unknown>;
+}
+
+export interface AccountSoulMessageBudgetFundingFailure {
+  "error": string;
+  "code"?: string;
+  "reason"?: string;
+  "requiresReconfirmation"?: boolean;
+  "requiredGems"?: number | null;
+  "bonusSpendPolicy"?: "real_only" | "bonus_first_then_bought";
+  "nextFundingQuote"?: AccountSoulFundingQuote | null;
 }

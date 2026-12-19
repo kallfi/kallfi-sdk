@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const EXPECTED_SHA256 =
-  "412cbe17b807fb1149459a00b9372dd8b57093cdd6a3c74c9def425d6ea01262";
+  "6eb9f6007aa0a59ce808fd78c972097b551d164e33bf3df9373412c32d67930c";
 const contractUrl = new URL("../openapi/openapi.v1.json", import.meta.url);
 const contract = await readFile(contractUrl);
 const actual = createHash("sha256").update(contract).digest("hex");

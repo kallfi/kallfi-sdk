@@ -981,6 +981,35 @@ class Reference(BaseModel):
     source: Union[Source5, Source6, Source7, Source8]
 
 
+class PostMode(Enum):
+    publish = "publish"
+    draft = "draft"
+
+
+class ReferenceMediaPreflight(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    version: Literal[1]
+    packageId: UUID
+    bindingFingerprint: constr(pattern=r"^[a-f0-9]{64}$")
+
+
+class BonusSpendPolicy(Enum):
+    real_only = "real_only"
+    bonus_first_then_bought = "bonus_first_then_bought"
+
+
+class OrdinaryRetailConsent(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    version: Literal[1]
+    termsFingerprint: constr(pattern=r"^[a-f0-9]{64}$")
+    visibleGems: conint(ge=1, le=9007199254740991)
+    bonusSpendPolicy: BonusSpendPolicy
+
+
 class ProductGenerateRequest(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -998,6 +1027,34 @@ class ProductGenerateRequest(BaseModel):
     expectedCommercialCommitment: Optional[dict[str, Any]] = None
     refinementActionId: Optional[UUID] = None
     refinementPreparationId: Optional[UUID] = None
+    postMode: Optional[PostMode] = Field(
+        None,
+        description="Authored publication choice. Use draft for a private QA or deferred-publication request. Reuse the same selected mode in pricing and launch.",
+    )
+    anatomyAssist: Optional[bool] = Field(
+        None,
+        description="Optional RED-only anatomy assist selection. The recognized host and current product admission own availability.",
+    )
+    retryParentRequestId: Optional[UUID] = Field(
+        None,
+        description="Exact retained prior generation request identifier for an intentional retry. Server revalidates the original media and selected publication mode.",
+    )
+    referenceMediaPreflight: Optional[ReferenceMediaPreflight] = Field(
+        None,
+        description="Opaque locator returned by prepareAccountPostGenerationReferences; round-trip unchanged. The server verifies the reference package.",
+    )
+    retailConsentQuoteId: Optional[UUID] = Field(
+        None,
+        description="Current ordinary retail quote ID returned by preparePostGeneration. Use with the returned pricingActionId and a distinct launch Idempotency-Key. Legacy opaque upfrontPricingAuthorization is a separate supported handoff.",
+    )
+    pricingActionId: Optional[UUID] = Field(
+        None,
+        description="Exact pricingActionId returned alongside retailConsentQuoteId. This is the original pricing UUID, not the distinct launch Idempotency-Key.",
+    )
+    ordinaryRetailConsent: Optional[OrdinaryRetailConsent] = Field(
+        None,
+        description="Ordinary direct retail consent to exact server-projected price and terms. Omit retailConsentQuoteId, pricingActionId, upfrontPricingAuthorization, expectedCommercialCommitment and refinement identifiers when using this mode. Server recomputes and authorizes terms before accepting.",
+    )
 
 
 class AccountConversationStartBody(BaseModel):
@@ -1872,6 +1929,22 @@ class ProductGeneratePricingRequest(BaseModel):
     pricingActionId: Optional[UUID] = Field(
         None,
         description="Bound to UUID Idempotency-Key by the authenticated dispatcher. Omit or send the identical UUID; retain for quote retries.",
+    )
+    postMode: Optional[PostMode] = Field(
+        None,
+        description="Authored publication choice. Use draft for a private QA or deferred-publication request. Reuse the same selected mode in pricing and launch.",
+    )
+    anatomyAssist: Optional[bool] = Field(
+        None,
+        description="Optional RED-only anatomy assist selection. The recognized host and current product admission own availability.",
+    )
+    retryParentRequestId: Optional[UUID] = Field(
+        None,
+        description="Exact retained prior generation request identifier for an intentional retry. Server revalidates the original media and selected publication mode.",
+    )
+    referenceMediaPreflight: Optional[ReferenceMediaPreflight] = Field(
+        None,
+        description="Opaque locator returned by prepareAccountPostGenerationReferences; round-trip unchanged. The server verifies the reference package.",
     )
 
 
@@ -3728,11 +3801,6 @@ class RoundingPolicy1(Enum):
     ceil = "ceil"
 
 
-class BonusSpendPolicy(Enum):
-    real_only = "real_only"
-    bonus_first_then_bought = "bonus_first_then_bought"
-
-
 class Variant(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -4113,7 +4181,9 @@ class Query19(BaseModel):
     limit: Optional[constr(pattern=r"^[0-9]+$", max_length=10)] = Field(
         None, description="Canonical page size 1–100."
     )
-    offset: Optional[constr(pattern=r"^[0-9]+$", max_length=10)] = None
+    offset: Optional[constr(pattern=r"^(?:[0-9]{1,4}|10000)$", max_length=5)] = Field(
+        None, description="Zero-based page offset, 0–10,000."
+    )
 
 
 class ListAccountDmRequestsRequest(BaseModel):
@@ -6813,19 +6883,32 @@ class FundAccountChallengeRequest(BaseModel):
     body: Union[Body61, Body62, Body63]
 
 
+class Query55(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    challengeId: UUID = Field(
+        ...,
+        description="Challenge publicId from the canonical Challenge read or creation response. This differs from the internal challengeId used by owner configuration and lifecycle.",
+    )
+
+
 class Body64(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
     coverAssetId: Optional[UUID] = None
-    expectedRevision: conint(ge=0, le=9007199254740991)
+    expectedRevision: conint(ge=0, le=9007199254740991) = Field(
+        ...,
+        description="Observed cover revision from the canonical collection header, independent of configurationRevision and fundingRevision.",
+    )
 
 
 class UpdateAccountChallengeCoverRequest(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    query: Query51
+    query: Query55
     body: Body64
 
 
@@ -6833,7 +6916,12 @@ class Query56(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    challengeId: constr(pattern=r"^[A-Za-z0-9_-]+$", min_length=16, max_length=160)
+    challengeId: constr(pattern=r"^[A-Za-z0-9_-]+$", min_length=16, max_length=160) = (
+        Field(
+            ...,
+            description="Challenge publicId, not internal ID; 16–160 ASCII letters, digits, underscore or hyphen.",
+        )
+    )
 
 
 class Body65(BaseModel):
@@ -7131,6 +7219,24 @@ class UpdateAccountSoulNsfwCreationModeRequest(BaseModel):
     )
     body: Body74
     query: Optional[dict[str, Any]] = None
+
+
+class AccountSoulMessageBudgetFundingFailure(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    error: str
+    code: Optional[str] = None
+    reason: Optional[str] = None
+    requiresReconfirmation: Optional[bool] = None
+    requiredGems: Optional[PositiveFloat] = Field(
+        None, description="Canonical insufficient-Gems recovery amount, if available."
+    )
+    bonusSpendPolicy: Optional[BonusSpendPolicy] = None
+    nextFundingQuote: Optional[AccountSoulFundingQuote] = Field(
+        None,
+        description="Native replacement funding quote for the same action and Soul after pricing changed. Review and explicitly confirm; never automatically commit.",
+    )
 
 
 class MediaLocator(RootModel[Union[DirectImageLocator, ExpiringMediaLocator]]):

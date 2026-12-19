@@ -779,7 +779,7 @@
           "Product actions"
         ],
         "summary": "preparePostGeneration",
-        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative.",
+        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. The ordinary current price response provides retailConsentQuoteId and pricingActionId. Retain the exact selected controls and publication/reference choices and both returned UUIDs for the separate launch. A price response is not a debit or generation.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -856,7 +856,7 @@
           "Product actions"
         ],
         "summary": "generatePost",
-        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative.",
+        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. Ordinary retail launch uses the exact retailConsentQuoteId and pricingActionId from preparePostGeneration and a distinct launch Idempotency-Key. Omit null legacy quote fields; eligible older upfront authorizations remain supported. Observe the actual request through getAccountOperation until terminal.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -4691,7 +4691,14 @@
             "description": "Canonical product/safety/ownership admission denied."
           },
           "409": {
-            "description": "Canonical revision, pricing or idempotency conflict."
+            "description": "Canonical revision, pricing or idempotency conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSoulMessageBudgetFundingFailure"
+                }
+              }
+            }
           },
           "429": {
             "description": "Canonical rate/allowance limit."
@@ -4716,7 +4723,14 @@
             }
           },
           "402": {
-            "description": "Canonical insufficient Gems admission; no funding success inferred."
+            "description": "Canonical insufficient Gems admission; no funding success inferred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSoulMessageBudgetFundingFailure"
+                }
+              }
+            }
           }
         },
         "x-kallfi-command-scope": "account",
@@ -4794,7 +4808,14 @@
             "description": "Canonical product/safety/ownership admission denied."
           },
           "409": {
-            "description": "Canonical revision, pricing or idempotency conflict."
+            "description": "Canonical revision, pricing or idempotency conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSoulMessageBudgetFundingFailure"
+                }
+              }
+            }
           },
           "429": {
             "description": "Canonical rate/allowance limit."
@@ -4819,7 +4840,14 @@
             }
           },
           "402": {
-            "description": "Canonical insufficient Gems admission; no funding success inferred."
+            "description": "Canonical insufficient Gems admission; no funding success inferred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSoulMessageBudgetFundingFailure"
+                }
+              }
+            }
           }
         },
         "x-kallfi-command-scope": "account",
@@ -6245,7 +6273,7 @@
           "Account product actions"
         ],
         "summary": "List own generated DM Requests",
-        "description": "Read the normal profile Requests tab as the authenticated owner. Specify entityId for that exact Soul; default is Account subject. The bounded userRequestOffers list includes mediaType, status, conversationId/messageId and canonical promotionDestinations when available. Use those exact message IDs for thread inspection. Required capability: a_to_z.manage. The accepted Account, surface and workspace remain server-owned. The page is scoped by the current authenticated Account, selected owner profile and exact originating website surface before pagination. It returns authorized, safety-projected media and promotion eligibility; raw provider metadata is excluded from machine projection.",
+        "description": "Read the normal profile Requests tab as the authenticated owner. Specify entityId for that exact Soul; default is Account subject. The bounded userRequestOffers list includes mediaType, status, conversationId/messageId and canonical promotionDestinations when available. Use those exact message IDs for thread inspection. Required capability: a_to_z.manage. The accepted Account, surface and workspace remain server-owned. The page is scoped by the current authenticated Account, selected owner profile and exact originating website surface before pagination. It returns authorized, safety-projected media and promotion eligibility; raw provider metadata is excluded from machine projection. Legacy null safe-only provenance appears solely on COM under the current content gate; RED requires exact RED origin.",
         "parameters": [
           {
             "in": "header",
@@ -13762,6 +13790,90 @@
           "refinementPreparationId": {
             "type": "string",
             "format": "uuid"
+          },
+          "postMode": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "draft"
+            ],
+            "description": "Authored publication choice. Use draft for a private QA or deferred-publication request. Reuse the same selected mode in pricing and launch."
+          },
+          "anatomyAssist": {
+            "type": "boolean",
+            "description": "Optional RED-only anatomy assist selection. The recognized host and current product admission own availability."
+          },
+          "retryParentRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Exact retained prior generation request identifier for an intentional retry. Server revalidates the original media and selected publication mode."
+          },
+          "referenceMediaPreflight": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "type": "integer",
+                "const": 1
+              },
+              "packageId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "bindingFingerprint": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "version",
+              "packageId",
+              "bindingFingerprint"
+            ],
+            "description": "Opaque locator returned by prepareAccountPostGenerationReferences; round-trip unchanged. The server verifies the reference package."
+          },
+          "retailConsentQuoteId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Current ordinary retail quote ID returned by preparePostGeneration. Use with the returned pricingActionId and a distinct launch Idempotency-Key. Legacy opaque upfrontPricingAuthorization is a separate supported handoff."
+          },
+          "pricingActionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Exact pricingActionId returned alongside retailConsentQuoteId. This is the original pricing UUID, not the distinct launch Idempotency-Key."
+          },
+          "ordinaryRetailConsent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "type": "integer",
+                "const": 1
+              },
+              "termsFingerprint": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "visibleGems": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "bonusSpendPolicy": {
+                "type": "string",
+                "enum": [
+                  "real_only",
+                  "bonus_first_then_bought"
+                ]
+              }
+            },
+            "required": [
+              "version",
+              "termsFingerprint",
+              "visibleGems",
+              "bonusSpendPolicy"
+            ],
+            "description": "Ordinary direct retail consent to exact server-projected price and terms. Omit retailConsentQuoteId, pricingActionId, upfrontPricingAuthorization, expectedCommercialCommitment and refinement identifiers when using this mode. Server recomputes and authorizes terms before accepting."
           }
         },
         "required": [
@@ -16415,6 +16527,47 @@
             "type": "string",
             "format": "uuid",
             "description": "Bound to UUID Idempotency-Key by the authenticated dispatcher. Omit or send the identical UUID; retain for quote retries."
+          },
+          "postMode": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "draft"
+            ],
+            "description": "Authored publication choice. Use draft for a private QA or deferred-publication request. Reuse the same selected mode in pricing and launch."
+          },
+          "anatomyAssist": {
+            "type": "boolean",
+            "description": "Optional RED-only anatomy assist selection. The recognized host and current product admission own availability."
+          },
+          "retryParentRequestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Exact retained prior generation request identifier for an intentional retry. Server revalidates the original media and selected publication mode."
+          },
+          "referenceMediaPreflight": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "type": "integer",
+                "const": 1
+              },
+              "packageId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "bindingFingerprint": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "version",
+              "packageId",
+              "bindingFingerprint"
+            ],
+            "description": "Opaque locator returned by prepareAccountPostGenerationReferences; round-trip unchanged. The server verifies the reference package."
           }
         },
         "required": [
@@ -23481,8 +23634,9 @@
               },
               "offset": {
                 "type": "string",
-                "pattern": "^[0-9]+$",
-                "maxLength": 10
+                "pattern": "^(?:[0-9]{1,4}|10000)$",
+                "maxLength": 5,
+                "description": "Zero-based page offset, 0–10,000."
               }
             }
           }
@@ -29737,7 +29891,8 @@
               "challengeId": {
                 "type": "string",
                 "format": "uuid",
-                "maxLength": 36
+                "maxLength": 36,
+                "description": "Challenge publicId from the canonical Challenge read or creation response. This differs from the internal challengeId used by owner configuration and lifecycle."
               }
             },
             "required": [
@@ -29762,7 +29917,8 @@
               "expectedRevision": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Observed cover revision from the canonical collection header, independent of configurationRevision and fundingRevision."
               }
             },
             "required": [
@@ -29789,7 +29945,8 @@
                 "type": "string",
                 "maxLength": 160,
                 "minLength": 16,
-                "pattern": "^[A-Za-z0-9_-]+$"
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "description": "Challenge publicId, not internal ID; 16–160 ASCII letters, digits, underscore or hyphen."
               }
             },
             "required": [
@@ -30439,6 +30596,53 @@
         },
         "required": [
           "body"
+        ]
+      },
+      "AccountSoulMessageBudgetFundingFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requiresReconfirmation": {
+            "type": "boolean"
+          },
+          "requiredGems": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0,
+            "description": "Canonical insufficient-Gems recovery amount, if available."
+          },
+          "bonusSpendPolicy": {
+            "type": "string",
+            "enum": [
+              "real_only",
+              "bonus_first_then_bought"
+            ]
+          },
+          "nextFundingQuote": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AccountSoulFundingQuote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Native replacement funding quote for the same action and Soul after pricing changed. Review and explicitly confirm; never automatically commit."
+          }
+        },
+        "required": [
+          "error"
         ]
       }
     }

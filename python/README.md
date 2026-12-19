@@ -87,6 +87,11 @@ contract is prepared source, not a claim that the workspace runtime is deployed.
 Credentials belong in server environments, never browser code. Media capability
 URLs are not fetched automatically and API authorization is never forwarded.
 
+For ordinary retail Post generation, preserve the quoted inputs, the exact
+returned `retailConsentQuoteId`, and `pricingActionId` from `preparePostGeneration`
+when constructing `generatePost`. Use a distinct launch idempotency UUID and
+omit null legacy quote fields. The server verifies current commercial terms.
+
 ## Contract and publication
 
 `openapi/openapi.v1.json` is the backend-owned shared snapshot.
