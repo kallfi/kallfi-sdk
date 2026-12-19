@@ -575,3 +575,43 @@ def test_current_retail_quote_models_and_transport_retain_exact_quote_locator():
         ("/api/v1/posts/generation-pricing", pricing_id, inputs),
         ("/api/v1/posts/generations", launch_id, launch),
     ]
+
+
+def test_finite_post_attachment_webp_sync_and_async_on_both_surfaces():
+    body = {"query": {"id": "f4711975-a61a-4ab8-a80c-23bf7e222a21",
+                      "position": "0", "asset": "e9e4d466-31ec-46d9-af1e-280859a1aab1"}}
+    for domain, surface in (("com", "nsfw-disabled"), ("red", "nsfw-enabled")):
+        calls = []
+
+        def handler(request):
+            calls.append(str(request.url))
+            assert request.headers["accept"] == "image/webp, application/json"
+            assert json.loads(request.content) == body
+            if len(calls) % 2:
+                return httpx.Response(200, content=_PREVIEW, headers={"content-type": "image/webp"})
+            return httpx.Response(403, json={"error": {"code": "forbidden"}})
+
+        with httpx.Client(base_url=f"https://api.kallfi.{domain}",
+                          transport=httpx.MockTransport(handler)) as client:
+            sdk = Kallfi(api_key="fixture", surface=surface, http_client=client)
+            result = sdk.call("getAccountPostAttachmentImage", body=body, idempotency_key="fixture")
+            assert result.data == _PREVIEW
+            with pytest.raises(KallfiAPIError) as caught:
+                sdk.call("getAccountPostAttachmentImage", body=body, idempotency_key="fixture")
+            assert caught.value.code == "forbidden"
+
+        async def verify_async():
+            async with httpx.AsyncClient(base_url=f"https://api.kallfi.{domain}",
+                                         transport=httpx.MockTransport(handler)) as client:
+                sdk = AsyncKallfi(api_key="fixture", surface=surface, http_client=client)
+                result = await sdk.call("getAccountPostAttachmentImage", body=body,
+                                        idempotency_key="fixture")
+                assert result.data == _PREVIEW
+                with pytest.raises(KallfiAPIError) as caught:
+                    await sdk.call("getAccountPostAttachmentImage", body=body,
+                                   idempotency_key="fixture")
+                assert caught.value.code == "forbidden"
+
+        asyncio.run(verify_async())
+        expected = f"https://kallfi.{domain}/api/v1/account/actions/getAccountPostAttachmentImage"
+        assert calls == [expected] * 4

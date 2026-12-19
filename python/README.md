@@ -65,10 +65,16 @@ constructing clients does not mutate the shared HTTP client headers.
 
 The previously accepted `acr.kallfi.com` and `acr.kallfi.red` origins resolve to
 the corresponding live Account and Enterprise hosts according to command scope.
-For `getAccountSoulLookPreview`, sync and async `call()` return raw WebP `bytes`
+For `getAccountSoulLookPreview` and `getAccountPostAttachmentImage`, sync and async `call()` return raw WebP `bytes`
 in `APIResponse.data` with `content_type` set to `image/webp`. The rendition is
 bounded to 1 MiB and 1024 pixels per dimension. Access remains server-enforced;
 JSON error responses retain `KallfiAPIError` semantics.
+
+`KallfiAPIError.recovery` retains the validated Message media stage state,
+revision, conversation and receipt, with any exact phase-bound continuation.
+Use the retained locator for an explicit stage read or prepare. Pricing errors
+can carry reconfirmation, a replacement funding quote bound to the same action
+and Soul, and finite insufficient-Gems fields. No mutation is retried automatically.
 
 `workspace_id` is a fixed UUID selector sent as `X-Kallfi-Workspace-ID`.
 Omit it for Personal. It is untrusted input, never an authorization grant.

@@ -1419,7 +1419,7 @@
           "Account product actions"
         ],
         "summary": "Read the current Soul draft",
-        "description": "Read current draft revision, detailsRevision, Looks statuses/assets, available Voice sample URLs and selected Voice candidate, Purpose, languages and release availability; inspiration=1 requests the ordinary admitted inspiration projection. Required capability: souls.read. The accepted Account, surface and workspace remain server-owned.",
+        "description": "Read current draft revision, detailsRevision, Looks statuses/assets, available Voice sample URLs and selected Voice candidate, Purpose, languages and release availability; inspiration=1 requests the ordinary admitted inspiration projection. Required capability: souls.read. The accepted Account, surface and workspace remain server-owned. Current Voice sample references may be canonical compatibility locators `mux-audio://<assetId>/<playbackId>/audio.m4a`. An actually returned authorized locator with exact ASCII letters/digits/underscore/hyphen components resolves to the corresponding Mux static `https://stream.mux.com/<playbackId>/audio.m4a` rendition; never treat arbitrary schemes or locators as fetch URLs.",
         "parameters": [
           {
             "in": "header",
@@ -5965,7 +5965,7 @@
           "Account product actions"
         ],
         "summary": "Prepare visual Message attachments",
-        "description": "Stage exact registered image/video uploads and text under a stable draft ID and body revision. The owner performs native safety admission and interpretation; pending 409 responses carry a receipt for polling. An accepted receipt is required when sending these ordinary visual attachments. Required capability: responses.create. The accepted Account, surface and workspace remain server-owned.",
+        "description": "Stage exact registered image/video uploads and text under a stable draft ID and body revision. The owner performs native safety admission and interpretation; pending 409 responses carry a receipt for polling. An accepted receipt is required when sending these ordinary visual attachments. Required capability: responses.create. The accepted Account, surface and workspace remain server-owned. Preserve the canonical pending stage receipt, revision, conversation and any continuation key from HTTP 409, including through SDK/MCP structured recovery; an acknowledgement is not media acceptance.",
         "parameters": [
           {
             "in": "header",
@@ -6022,7 +6022,14 @@
             "description": "Canonical product/safety/ownership admission denied."
           },
           "409": {
-            "description": "Canonical revision, pricing or idempotency conflict."
+            "description": "Canonical pending or failed Message media stage, including its exact safe continuation and receipt where applicable, or an ordinary conflict. Poll/recover the same draft, revision and conversation; never create a second stage for a known pending effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountMessageMediaStageConflict"
+                }
+              }
+            }
           },
           "429": {
             "description": "Canonical rate/allowance limit."
@@ -6042,7 +6049,7 @@
           "Account product actions"
         ],
         "summary": "Read the staged visual Message admission",
-        "description": "Poll an existing Message media preparation using the exact persisted conversation ID returned by preparation, the same draft ID, body revision, content and upload descriptors plus the last receipt. Return the canonical stage; this command does not send a Message. Required capability: responses.create. The accepted Account, surface and workspace remain server-owned.",
+        "description": "Poll an existing Message media preparation using the exact persisted conversation ID returned by preparation, the same draft ID, body revision, content and upload descriptors plus the last receipt. Return the canonical stage; this command does not send a Message. Required capability: responses.create. The accepted Account, surface and workspace remain server-owned. Preserve the canonical pending stage receipt, revision, conversation and any continuation key from HTTP 409, including through SDK/MCP structured recovery; an acknowledgement is not media acceptance.",
         "parameters": [
           {
             "in": "header",
@@ -6099,7 +6106,14 @@
             "description": "Canonical product/safety/ownership admission denied."
           },
           "409": {
-            "description": "Canonical revision, pricing or idempotency conflict."
+            "description": "Canonical pending or failed Message media stage, including its exact safe continuation and receipt where applicable, or an ordinary conflict. Poll/recover the same draft, revision and conversation; never create a second stage for a known pending effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountMessageMediaStageConflict"
+                }
+              }
+            }
           },
           "429": {
             "description": "Canonical rate/allowance limit."
@@ -10508,7 +10522,7 @@
           "Account product actions"
         ],
         "summary": "Add spoken languages to the living Soul",
-        "description": "Add supported languages to this owned living Soul using its existing identity. Existing languages are preserved; selecting an already present language returns no change. Required capability: souls.update. The accepted Account, surface and workspace remain server-owned.",
+        "description": "Replace this owned living Soul’s complete selected spoken language list using its existing identity. Submit the full nonempty list you want to retain; existing languages omitted from it are removed. A matching complete selection is a no-op. Required capability: souls.update. The accepted Account, surface and workspace remain server-owned.",
         "parameters": [
           {
             "in": "header",
@@ -11211,6 +11225,144 @@
         },
         "x-kallfi-command-scope": "account",
         "x-kallfi-read-only": false
+      }
+    },
+    "/v1/account/actions/getAccountPostAttachmentImage": {
+      "post": {
+        "operationId": "getAccountPostAttachmentImage",
+        "tags": [
+          "Account product actions"
+        ],
+        "summary": "Read the exact admitted private Post attachment image",
+        "description": "Read a canonical original attachment returned by getAccountPost or getAccountDraftPost whose image_url is the same-origin crop-image locator. Pass the exact Post ID, physical source position and asset UUID from that locator. Current owner, purchased original access, surface, safety and binding revision are rechecked. Returns a static WebP review rendition at most 1024×1024 and 1 MiB. Required capability: a_to_z.manage. The accepted Account, surface and workspace remain server-owned.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+          },
+          {
+            "name": "X-Kallfi-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAccountPostAttachmentImageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authorized proportional Post attachment review rendition as WebP image bytes, at most 1024×1024 and 1 MiB.",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Canonical input/revision/receipt or finite query validation failure."
+          },
+          "401": {
+            "description": "Credential/scope/grant/issuer/surface admission denied."
+          },
+          "403": {
+            "description": "Canonical product/safety/ownership admission denied."
+          },
+          "404": {
+            "description": "Post or attachment is unavailable to the verified viewer, with no private asset disclosure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "const": "not_found"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Canonical revision, pricing or idempotency conflict."
+          },
+          "429": {
+            "description": "Canonical rate/allowance limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Canonical owner unavailable; no terminal success claimed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "anyOf": [
+                    {
+                      "required": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "x-kallfi-command-scope": "account",
+        "x-kallfi-read-only": true,
+        "x-kallfi-response-kind": "image"
       }
     }
   },
@@ -30293,7 +30445,8 @@
                 },
                 "minItems": 1,
                 "uniqueItems": true,
-                "maxItems": 19
+                "maxItems": 19,
+                "description": "Complete selected spoken language list after replacement. Include all languages to retain."
               }
             },
             "required": [
@@ -30643,6 +30796,211 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "AccountMessageMediaPendingStage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mediaSafetyState": {
+            "const": "pending"
+          },
+          "code": {
+            "const": "message_media_preflight_pending"
+          },
+          "bodyRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "body_pending",
+              "clearance_pending",
+              "interpretation_pending",
+              "interpretation_processing"
+            ]
+          },
+          "continuationKey": {
+            "type": "string",
+            "maxLength": 180,
+            "description": "Opaque exact phase-bound continuation returned by the native stage, when supplied. Preserve unchanged."
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "const": 1
+              },
+              "stageId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "bindingFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "version",
+              "stageId",
+              "bindingFingerprint"
+            ]
+          }
+        },
+        "required": [
+          "mediaSafetyState",
+          "code",
+          "bodyRevision",
+          "phase",
+          "receipt",
+          "conversationId"
+        ]
+      },
+      "AccountMessageMediaFailedStage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mediaSafetyState": {
+            "const": "failed"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "message_media_preflight_interpretation_failed",
+              "message_media_preflight_interpretation_invalid",
+              "message_media_preflight_interpretation_refused"
+            ]
+          },
+          "bodyRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receipt": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": {
+                "const": 1
+              },
+              "stageId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "bindingFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "version",
+              "stageId",
+              "bindingFingerprint"
+            ]
+          }
+        },
+        "required": [
+          "mediaSafetyState",
+          "code",
+          "bodyRevision",
+          "receipt",
+          "conversationId"
+        ]
+      },
+      "AccountMessageMediaStageConflict": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AccountMessageMediaPendingStage"
+          },
+          {
+            "$ref": "#/components/schemas/AccountMessageMediaFailedStage"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mediaSafetyState": {
+                "const": "error"
+              },
+              "code": {
+                "type": "string"
+              },
+              "conversationId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "mediaSafetyState",
+              "code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "GetAccountPostAttachmentImageRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          },
+          "query": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "maxLength": 36
+              },
+              "position": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,9})$",
+                "maxLength": 10,
+                "description": "Exact physical source position from the returned crop-image locator; canonical range 0–2147483647."
+              },
+              "asset": {
+                "type": "string",
+                "format": "uuid",
+                "maxLength": 36
+              }
+            },
+            "required": [
+              "id",
+              "position",
+              "asset"
+            ]
+          }
+        },
+        "required": [
+          "query"
         ]
       }
     }

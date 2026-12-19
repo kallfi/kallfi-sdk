@@ -7070,7 +7070,12 @@ class Body69(BaseModel):
         extra="forbid",
     )
     entityId: UUID
-    spokenLanguages: list[SpokenLanguage] = Field(..., max_length=19, min_length=1)
+    spokenLanguages: list[SpokenLanguage] = Field(
+        ...,
+        description="Complete selected spoken language list after replacement. Include all languages to retain.",
+        max_length=19,
+        min_length=1,
+    )
 
 
 class UpdateAccountSoulSpokenLanguagesRequest(BaseModel):
@@ -7237,6 +7242,104 @@ class AccountSoulMessageBudgetFundingFailure(BaseModel):
         None,
         description="Native replacement funding quote for the same action and Soul after pricing changed. Review and explicitly confirm; never automatically commit.",
     )
+
+
+class Phase(Enum):
+    body_pending = "body_pending"
+    clearance_pending = "clearance_pending"
+    interpretation_pending = "interpretation_pending"
+    interpretation_processing = "interpretation_processing"
+
+
+class AccountMessageMediaPendingStage(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    mediaSafetyState: Literal["pending"]
+    code: Literal["message_media_preflight_pending"]
+    bodyRevision: conint(ge=1, le=9007199254740991)
+    conversationId: UUID
+    phase: Phase
+    continuationKey: Optional[constr(max_length=180)] = Field(
+        None,
+        description="Opaque exact phase-bound continuation returned by the native stage, when supplied. Preserve unchanged.",
+    )
+    receipt: Receipt
+
+
+class Code(Enum):
+    message_media_preflight_interpretation_failed = (
+        "message_media_preflight_interpretation_failed"
+    )
+    message_media_preflight_interpretation_invalid = (
+        "message_media_preflight_interpretation_invalid"
+    )
+    message_media_preflight_interpretation_refused = (
+        "message_media_preflight_interpretation_refused"
+    )
+
+
+class AccountMessageMediaFailedStage(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    mediaSafetyState: Literal["failed"]
+    code: Code
+    bodyRevision: conint(ge=1, le=9007199254740991)
+    conversationId: UUID
+    receipt: Receipt
+
+
+class AccountMessageMediaStageConflict1(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    mediaSafetyState: Literal["error"]
+    code: str
+    conversationId: Optional[UUID] = None
+
+
+class AccountMessageMediaStageConflict2(BaseModel):
+    error: str
+    code: Optional[str] = None
+
+
+class AccountMessageMediaStageConflict(
+    RootModel[
+        Union[
+            AccountMessageMediaPendingStage,
+            AccountMessageMediaFailedStage,
+            AccountMessageMediaStageConflict1,
+            AccountMessageMediaStageConflict2,
+        ]
+    ]
+):
+    root: Union[
+        AccountMessageMediaPendingStage,
+        AccountMessageMediaFailedStage,
+        AccountMessageMediaStageConflict1,
+        AccountMessageMediaStageConflict2,
+    ]
+
+
+class Query64(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    id: UUID
+    position: constr(pattern=r"^(?:0|[1-9][0-9]{0,9})$", max_length=10) = Field(
+        ...,
+        description="Exact physical source position from the returned crop-image locator; canonical range 0–2147483647.",
+    )
+    asset: UUID
+
+
+class GetAccountPostAttachmentImageRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    body: Optional[dict[str, Any]] = None
+    query: Query64
 
 
 class MediaLocator(RootModel[Union[DirectImageLocator, ExpiringMediaLocator]]):

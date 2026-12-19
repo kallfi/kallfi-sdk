@@ -7,15 +7,17 @@ import os
 import re
 import time
 from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any, Awaitable, Callable, Literal, Optional, Type, TypedDict, TypeVar, Union
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urljoin, urlparse
 from uuid import RFC_4122, UUID
 
 import httpx
 from pydantic import BaseModel, RootModel
 
 from . import models
+from .recovery import KallfiRecovery, RecoveryRequestContext, project_recovery
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
 Identifier = Union[str, RootModel[Any]]
@@ -200,6 +202,7 @@ class KallfiAPIError(KallfiError):
         reconciliation_required: Optional[bool] = None,
         automatic_retry_allowed: Optional[bool] = None,
         reference_preflight: Optional[ReferencePreflightPending] = None,
+        recovery: Optional[KallfiRecovery] = None,
     ) -> None:
         super().__init__(message)
         self.status = status
@@ -213,6 +216,7 @@ class KallfiAPIError(KallfiError):
         self.reconciliation_required = reconciliation_required
         self.automatic_retry_allowed = automatic_retry_allowed
         self.reference_preflight = reference_preflight
+        self.recovery = recovery
 
 
 def _identifier(value: Identifier) -> str:
@@ -228,7 +232,9 @@ def _idempotency_headers(idempotency_key: str) -> dict[str, str]:
     return {"Idempotency-Key": idempotency_key}
 
 
-def _api_error(response: httpx.Response) -> KallfiAPIError:
+def _api_error(
+    response: httpx.Response, operation_id: Optional[str] = None, surface: Optional[str] = None
+) -> KallfiAPIError:
     try:
         payload = response.json()
     except ValueError:
@@ -292,19 +298,58 @@ def _api_error(response: httpx.Response) -> KallfiAPIError:
                     "bindingFingerprint": fingerprint,
                 },
             }
+    context: Optional[RecoveryRequestContext] = None
+    if operation_id and surface:
+        try:
+            context = {
+                "operationId": operation_id,
+                "body": json.loads(response.request.content) if response.request.content else None,
+                "idempotencyKey": response.request.headers.get("idempotency-key"),
+                "surface": surface,
+            }
+        except (RuntimeError, ValueError, httpx.RequestNotRead):
+            pass
+    retry_after = response.headers.get("retry-after")
+    if retry_after and not re.fullmatch(r"\d{1,10}", retry_after):
+        try:
+            if not re.fullmatch(
+                r"[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT",
+                retry_after,
+            ):
+                raise ValueError("Invalid retry date")
+            parsedate_to_datetime(retry_after)
+        except ValueError:
+            retry_after = None
+    location = response.headers.get("location")
+    if location:
+        try:
+            origin = urlparse(str(response.request.url))
+            target = urlparse(urljoin(str(response.request.url), location))
+            if (len(location) > 2048 or (api_key and api_key in location)
+                    or (target.scheme, target.netloc) != (origin.scheme, origin.netloc)
+                    or not target.path.startswith(("/v1/", "/api/v1/"))
+                    or target.params or target.query or target.fragment
+                    or target.username or target.password):
+                location = None
+        except (RuntimeError, ValueError):
+            location = None
+    content_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
+    if not re.fullmatch(r"[a-z0-9.+-]{1,64}/[a-z0-9.+-]{1,64}", content_type):
+        content_type = ""
     return KallfiAPIError(
         status=response.status_code,
         code=code,
         message=f"Kallfi API request failed ({response.status_code})",
         request_id=request_id,
         details=None,
-        retry_after=response.headers.get("retry-after"),
-        location=response.headers.get("location"),
-        content_type=response.headers.get("content-type"),
+        retry_after=retry_after,
+        location=location,
+        content_type=content_type or None,
         outcome=outcome,
         reconciliation_required=reconciliation if type(reconciliation) is bool else None,
         automatic_retry_allowed=retry if type(retry) is bool else None,
         reference_preflight=reference_preflight,
+        recovery=project_recovery(root, response.status_code, code, api_key, context),
     )
 
 
@@ -431,10 +476,13 @@ def _command(
     return operation["method"], path, kwargs, response_kind
 
 
-def _detailed(response: httpx.Response, content: bytes, response_kind: str = "json") -> APIResponse:
+def _detailed(
+    response: httpx.Response, content: bytes, response_kind: str = "json",
+    operation_id: Optional[str] = None, surface: Optional[str] = None,
+) -> APIResponse:
     if not response.is_success:
         response._content = content
-        raise _api_error(response)
+        raise _api_error(response, operation_id, surface)
     if response_kind == "image":
         mime_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
         if response.status_code != 200 or mime_type != "image/webp" or not _is_webp_image(content):
@@ -632,6 +680,7 @@ class Kallfi:
             raise ValueError("api_key is required")
         requested_origin = base_url.rstrip("/") if base_url else None
         self._account_origin = _account_origin(base_url, surface)
+        self._surface = surface
         base_url, headers = _configuration(api_key, base_url, surface, workspace_id)
         if http_client is not None and str(http_client.base_url).rstrip("/") not in {
             requested_origin, base_url
@@ -688,7 +737,7 @@ class Kallfi:
         response, content = self._transport.send(
             method, path, max_response_bytes, params=query, **kwargs
         )
-        return _detailed(response, content, response_kind)
+        return _detailed(response, content, response_kind, operation_id, self._surface)
 
     @classmethod
     def from_env(cls, **kwargs: Any) -> Kallfi:
@@ -880,6 +929,7 @@ class AsyncKallfi:
             raise ValueError("api_key is required")
         requested_origin = base_url.rstrip("/") if base_url else None
         self._account_origin = _account_origin(base_url, surface)
+        self._surface = surface
         base_url, headers = _configuration(api_key, base_url, surface, workspace_id)
         if http_client is not None and str(http_client.base_url).rstrip("/") not in {
             requested_origin, base_url
@@ -971,7 +1021,7 @@ class AsyncKallfi:
         response, content = await self._transport.send(
             method, path, max_response_bytes, params=query, **kwargs
         )
-        return _detailed(response, content, response_kind)
+        return _detailed(response, content, response_kind, operation_id, self._surface)
 
     @classmethod
     def from_env(cls, **kwargs: Any) -> AsyncKallfi:

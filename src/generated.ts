@@ -1,6 +1,6 @@
 /* eslint-disable */
 // GENERATED FILE. Do not edit by hand; run `npm run generate`.
-// OpenAPI snapshot SHA-256: 6eb9f6007aa0a59ce808fd78c972097b551d164e33bf3df9373412c32d67930c
+// OpenAPI snapshot SHA-256: 037e64f1d2c9f2c3bdddc42487b6154a50a3a65ecbe60c92203cdcce7b52c652
 
 export interface ErrorResponse {
   "error": {
@@ -3522,4 +3522,48 @@ export interface AccountSoulMessageBudgetFundingFailure {
   "requiredGems"?: number | null;
   "bonusSpendPolicy"?: "real_only" | "bonus_first_then_bought";
   "nextFundingQuote"?: AccountSoulFundingQuote | null;
+}
+
+export interface AccountMessageMediaPendingStage {
+  "mediaSafetyState": "pending";
+  "code": "message_media_preflight_pending";
+  "bodyRevision": number;
+  "conversationId": string;
+  "phase": "body_pending" | "clearance_pending" | "interpretation_pending" | "interpretation_processing";
+  "continuationKey"?: string;
+  "receipt": {
+  "version": 1;
+  "stageId": string;
+  "bindingFingerprint": string;
+};
+}
+
+export interface AccountMessageMediaFailedStage {
+  "mediaSafetyState": "failed";
+  "code": "message_media_preflight_interpretation_failed" | "message_media_preflight_interpretation_invalid" | "message_media_preflight_interpretation_refused";
+  "bodyRevision": number;
+  "conversationId": string;
+  "receipt": {
+  "version": 1;
+  "stageId": string;
+  "bindingFingerprint": string;
+};
+}
+
+export type AccountMessageMediaStageConflict = AccountMessageMediaPendingStage | AccountMessageMediaFailedStage | {
+  "mediaSafetyState": "error";
+  "code": string;
+  "conversationId"?: string;
+} | {
+  "error": string;
+  "code"?: string;
+};
+
+export interface GetAccountPostAttachmentImageRequest {
+  "body"?: Record<string, unknown>;
+  "query": {
+  "id": string;
+  "position": string;
+  "asset": string;
+};
 }

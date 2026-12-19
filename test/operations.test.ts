@@ -109,7 +109,7 @@ test('legacy ACR origins and defaults dispatch each operation scope to its same-
   }
 });
 
-test('only the exact Soul preview operation accepts bounded WebP bytes and preserves JSON errors', async () => {
+test('Soul preview accepts bounded WebP bytes and preserves JSON errors', async () => {
   const request = {body: {query: {draftId: 'fixture-draft', assetId: 'fixture-asset', epoch: '1'}}};
   const options = {idempotencyKey: 'fixture-preview'};
   const oversizedFrame = Buffer.from(previewBytes);
@@ -167,4 +167,24 @@ test('current retail quote handoff keeps the original pricing UUID and a distinc
     {url:'https://kallfi.com/api/v1/posts/generation-pricing',key:pricingActionId,body:input},
     {url:'https://kallfi.com/api/v1/posts/generations',key:launchActionId,body:launch},
   ]);
+});
+
+test('finite Post attachment image operation uses the same bounded WebP transport on COM and RED', async () => {
+  const id = 'f4711975-a61a-4ab8-a80c-23bf7e222a21';
+  const asset = 'e9e4d466-31ec-46d9-af1e-280859a1aab1';
+  const body = {query:{id,position:'0',asset}} satisfies import('../dist/generated.js').GetAccountPostAttachmentImageRequest;
+  for (const [domain,surface] of [['com','nsfw-disabled'],['red','nsfw-enabled']] as const) {
+    let calls=0;
+    const client=new Kallfi({apiKey:'fixture-no-network',surface,fetch:async(url, init)=>{
+      assert.equal(String(url),`https://kallfi.${domain}/api/v1/account/actions/getAccountPostAttachmentImage`);
+      assert.equal((init!.headers as Record<string,string>).Accept,'image/webp, application/json');
+      assert.deepEqual(JSON.parse(init!.body as string),body);
+      return calls++===0 ? new Response(previewBytes,{headers:{'content-type':'image/webp'}})
+        : new Response('{"error":{"code":"forbidden"}}',{status:403,headers:{'content-type':'application/json'}});
+    }});
+    const image=await client.operation<Uint8Array>('getAccountPostAttachmentImage',{body},{idempotencyKey:id});
+    assert.deepEqual(image.data,new Uint8Array(previewBytes));
+    await assert.rejects(client.operation('getAccountPostAttachmentImage',{body},{idempotencyKey:id}), error=>error instanceof KallfiApiError && error.code==='forbidden');
+    assert.equal(calls,2);
+  }
 });

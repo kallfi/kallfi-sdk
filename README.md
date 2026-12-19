@@ -54,9 +54,13 @@ MIT. See [LICENSE](./LICENSE).
 
 Account-scoped `operation()` calls use `https://kallfi.com/api/v1` or `https://kallfi.red/api/v1` by default. Legacy Enterprise resources default to `https://api.kallfi.com/v1` or `https://api.kallfi.red/v1`. The previously accepted `acr.kallfi.com` and `acr.kallfi.red` origins resolve to these live same-surface hosts according to command scope. An explicit registered live origin preserves the selected host. Selecting a main host admits Account operations only. Surface matching, caller-owned transport idempotency, disabled redirects and authoritative lifecycle state remain in force.
 
-### Private Soul look preview
+### Authorized image review
 
-`operation<Uint8Array>("getAccountSoulLookPreview", ...)` gives an authorized caller the canonical WebP preview bytes and response metadata. Supply the draft/asset identifiers and exact preview query from the canonical request schema, with a caller-owned idempotency UUID. The server owns access and content policy. The client accepts only a successful bounded static WebP response (1 MiB and 1024 pixels per dimension); typed JSON API errors remain available through `KallfiApiError`. Other operations use JSON.
+`operation<Uint8Array>("getAccountSoulLookPreview", ...)` and `operation<Uint8Array>("getAccountPostAttachmentImage", ...)` return authorized WebP review bytes and response metadata. Supply the exact canonical draft/asset preview query or Post attachment ID, physical position and asset, with a caller-owned idempotency UUID. The server owns access and content policy. These image operations accept successful static WebP responses bounded to 1 MiB and 1024 pixels per dimension; typed JSON API errors remain available through `KallfiApiError`. All remaining operations use JSON.
+
+### Recover a pending action
+
+`KallfiApiError.recovery` preserves validated canonical Message media pending or failed state, exact bound receipt/revision/conversation, and any phase-specific continuation key. Use the same retained stage with `getAccountMessageMediaPreparation` or the explicit prepare operation. A pending stage remains an API error until the native owner reports acceptance. The recovery property also carries canonical pricing reconfirmation and same-action replacement Message budget quotes, or bounded insufficient-Gems fields. Review refreshed terms before explicitly committing; the SDK does not automatically retry a mutation.
 
 ### Uploaded generation references
 

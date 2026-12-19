@@ -1,4 +1,5 @@
 import { KALLFI_OPERATIONS, type KallfiOperationId } from "./operations.js";
+import { projectRecovery, type KallfiRecovery, type RecoveryRequestContext } from "./recovery.js";
 import type {
   GenerationCreateRequest,
   Operation,
@@ -148,6 +149,7 @@ export class KallfiApiError extends Error {
   readonly reconciliationRequired?: boolean;
   readonly automaticRetryAllowed?: boolean;
   readonly referencePreflight?: ReferencePreflightPending;
+  readonly recovery?: KallfiRecovery;
 
   constructor(options: {
     status: number;
@@ -160,6 +162,7 @@ export class KallfiApiError extends Error {
     reconciliationRequired?: boolean;
     automaticRetryAllowed?: boolean;
     referencePreflight?: ReferencePreflightPending;
+    recovery?: KallfiRecovery;
   }) {
     super(options.message);
     this.name = "KallfiApiError";
@@ -172,6 +175,7 @@ export class KallfiApiError extends Error {
     this.reconciliationRequired = options.reconciliationRequired;
     this.automaticRetryAllowed = options.automaticRetryAllowed;
     this.referencePreflight = options.referencePreflight;
+    this.recovery = options.recovery;
   }
 
   get requestId(): string | undefined {
@@ -212,7 +216,7 @@ function mutationKey(options: MutationOptions | string): string {
 }
 
 const responseToken = (value: string | null) =>
-  value && /^[A-Za-z0-9._:-]{1,128}$/.test(value) ? value : undefined;
+  value && !/[\r\n]/.test(value) && /^[A-Za-z0-9._:-]{1,128}$/.test(value) ? value : undefined;
 
 function responseMetadata(response: Response, baseUrl: string) {
   const requestId = responseToken(response.headers.get("x-request-id"));
@@ -281,6 +285,7 @@ function apiResponseError(
   payload: unknown,
   metadata: ReturnType<typeof responseMetadata>,
   apiKey: string,
+  context?: RecoveryRequestContext,
 ): KallfiApiError {
   const root =
     payload && typeof payload === "object" ? (payload as Record<string, unknown>) : undefined;
@@ -289,6 +294,7 @@ function apiResponseError(
     envelope && typeof envelope === "object" ? (envelope as Record<string, unknown>) : undefined;
   const safeErrorCode = (candidate: unknown): string | undefined =>
     typeof candidate === "string" &&
+    !/[\r\n]/.test(candidate) &&
     /^[a-z][a-z0-9_]{0,95}$/.test(candidate) &&
     !candidate.includes(apiKey)
       ? candidate
@@ -307,9 +313,10 @@ function apiResponseError(
   return new KallfiApiError({
     status: metadata.status,
     referencePreflight: pendingReferencePreflight(root, metadata.status, apiKey),
+    recovery: projectRecovery(root, metadata.status, code, apiKey, context),
     code,
     message: `Kallfi API request failed (${metadata.status})`,
-    request_id: id,
+    request_id: id && !id.includes(apiKey) ? id : undefined,
     retry_after: metadata.retryAfter,
     outcome,
     reconciliationRequired: typeof reconciliation === "boolean" ? reconciliation : undefined,
@@ -323,6 +330,7 @@ export class Kallfi {
   readonly operations: OperationsResource;
   private readonly baseUrl: string;
   private readonly accountBaseUrl: string;
+  private readonly surface: KallfiSurface;
   private readonly apiKey: string;
   private readonly fetcher: FetchLike;
   private readonly timeoutMs: number;
@@ -351,6 +359,7 @@ export class Kallfi {
     const surface =
       options.surface ?? (supplied ? knownOrigins[supplied.origin] : undefined) ?? "nsfw-disabled";
     if (surface !== "nsfw-disabled" && surface !== "nsfw-enabled") throw new TypeError("surface is invalid");
+    this.surface = surface;
     const expectedOrigin = surface === "nsfw-disabled" ? "https://api.kallfi.com" : "https://api.kallfi.red";
     const base = supplied ?? new URL(expectedOrigin);
     if (
@@ -462,6 +471,7 @@ export class Kallfi {
         { ...options, body: args.body },
         "account",
         operation.responseKind,
+        operationId,
       );
     }
     return this.requestDetailed<T>(operation.method, requestPath, {
@@ -548,6 +558,7 @@ export class Kallfi {
     options: DetailedRequestOptions,
     purpose: "business" | "capability" | "account",
     responseKind: "json" | "image" = "json",
+    operationId?: KallfiOperationId,
   ): Promise<DetailedResponse<T>> {
     const verb = method.toUpperCase();
     if (!["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"].includes(verb))
@@ -613,11 +624,12 @@ export class Kallfi {
     };
     try {
       if (controller.signal.aborted) throw aborted();
+      const requestBody = options.body === undefined ? undefined : JSON.stringify(options.body);
       const response = await withAbort(
         this.fetcher(url.toString(), {
           method: verb,
           headers,
-          body: options.body === undefined ? undefined : JSON.stringify(options.body),
+          body: requestBody,
           signal: controller.signal,
           redirect: "manual",
           cache: "no-store",
@@ -696,7 +708,13 @@ export class Kallfi {
         throw fail("invalid_json_response");
       }
       if (!response.ok) {
-        throw apiResponseError(payload, metadata, this.apiKey);
+        const context = operationId ? {
+          operationId,
+          body: requestBody === undefined ? undefined : JSON.parse(requestBody),
+          idempotencyKey: headers["Idempotency-Key"],
+          surface: this.surface,
+        } : undefined;
+        throw apiResponseError(payload, metadata, this.apiKey, context);
       }
       return { ...metadata, data: payload as T };
     } catch (error) {

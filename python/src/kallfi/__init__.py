@@ -11,6 +11,14 @@ from .client import (
     WorkspaceUnsupportedError,
 )
 from .models import *  # noqa: F403
+from .recovery import (
+    AccountSoulFundingQuoteRecovery,
+    InsufficientGemsRecovery,
+    KallfiRecovery,
+    MessageMediaPreflightReceipt,
+    MessageMediaPreflightRecovery,
+    PricingReconfirmationRecovery,
+)
 
 __all__ = [
     "APIResponse",
@@ -22,5 +30,11 @@ __all__ = [
     "KallfiTransportError",
     "ReferencePreflightPending",
     "ReferencePreflightReceipt",
+    "AccountSoulFundingQuoteRecovery",
+    "InsufficientGemsRecovery",
+    "KallfiRecovery",
+    "MessageMediaPreflightReceipt",
+    "MessageMediaPreflightRecovery",
+    "PricingReconfirmationRecovery",
     "WorkspaceUnsupportedError",
 ]

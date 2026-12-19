@@ -1,5 +1,5 @@
 {
-  "sourceSHA256": "6eb9f6007aa0a59ce808fd78c972097b551d164e33bf3df9373412c32d67930c",
+  "sourceSHA256": "037e64f1d2c9f2c3bdddc42487b6154a50a3a65ecbe60c92203cdcce7b52c652",
   "operations": [
     {
       "operationId": "createSoulSourceAsset",
@@ -5347,6 +5347,47 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/UpdateAccountSoulNsfwCreationModeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountPostAttachmentImage",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountPostAttachmentImage",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "image",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountPostAttachmentImageRequest"
             }
           }
         }

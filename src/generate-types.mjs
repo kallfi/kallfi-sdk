@@ -131,7 +131,7 @@ for (const [path, item] of Object.entries(contract.paths ?? {})) {
       throw new Error(`Invalid transport idempotency contract: ${operation.operationId}`);
     const responseKind = operation["x-kallfi-response-kind"] ?? "json";
     if (responseKind !== "json" && (
-      responseKind !== "image" || operation.operationId !== "getAccountSoulLookPreview" ||
+      responseKind !== "image" || !["getAccountSoulLookPreview", "getAccountPostAttachmentImage"].includes(operation.operationId) ||
       scope !== "account" || !readOnly ||
       !operation.responses?.["200"]?.content?.["image/webp"]
     )) throw new Error(`Unsupported response kind: ${operation.operationId}`);
