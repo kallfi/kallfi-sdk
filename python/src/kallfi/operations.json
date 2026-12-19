@@ -1,15 +1,25 @@
 {
-  "sourceSHA256": "25ddb0f4833af18e397585c0e8bc94b17d12ac40b382d5e4396381cb635fd60e",
+  "sourceSHA256": "412cbe17b807fb1149459a00b9372dd8b57093cdd6a3c74c9def425d6ea01262",
   "operations": [
     {
       "operationId": "createSoulSourceAsset",
       "method": "POST",
       "path": "/v1/soul-source-assets",
       "scope": "workspace",
-      "idempotencyRequired": false,
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
       "parameters": [
         {
-          "$ref": "#/components/parameters/IdempotencyKey"
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": true,
+          "description": "Opaque replay key for this mutation. Repeating the same key with the same request returns the original result; reusing it with different input returns a conflict.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
         },
         {
           "name": "X-Kallfi-Workspace-ID",
@@ -38,10 +48,20 @@
       "method": "POST",
       "path": "/v1/souls",
       "scope": "workspace",
-      "idempotencyRequired": false,
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
       "parameters": [
         {
-          "$ref": "#/components/parameters/IdempotencyKey"
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": true,
+          "description": "Opaque replay key for this mutation. Repeating the same key with the same request returns the original result; reusing it with different input returns a conflict.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
         },
         {
           "name": "X-Kallfi-Workspace-ID",
@@ -70,10 +90,18 @@
       "method": "GET",
       "path": "/v1/souls/{soul_id}",
       "scope": "workspace",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": false,
       "parameters": [
         {
-          "$ref": "#/components/parameters/SoulId"
+          "name": "soul_id",
+          "in": "path",
+          "required": true,
+          "description": "Company-scoped Kallfi Soul identifier.",
+          "schema": {
+            "$ref": "#/components/schemas/SoulId"
+          }
         },
         {
           "name": "X-Kallfi-Workspace-ID",
@@ -93,13 +121,29 @@
       "method": "PATCH",
       "path": "/v1/souls/{soul_id}",
       "scope": "workspace",
-      "idempotencyRequired": false,
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
       "parameters": [
         {
-          "$ref": "#/components/parameters/SoulId"
+          "name": "soul_id",
+          "in": "path",
+          "required": true,
+          "description": "Company-scoped Kallfi Soul identifier.",
+          "schema": {
+            "$ref": "#/components/schemas/SoulId"
+          }
         },
         {
-          "$ref": "#/components/parameters/IdempotencyKey"
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": true,
+          "description": "Opaque replay key for this mutation. Repeating the same key with the same request returns the original result; reusing it with different input returns a conflict.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
         },
         {
           "name": "X-Kallfi-Workspace-ID",
@@ -128,13 +172,29 @@
       "method": "POST",
       "path": "/v1/souls/{soul_id}/responses",
       "scope": "workspace",
-      "idempotencyRequired": false,
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
       "parameters": [
         {
-          "$ref": "#/components/parameters/SoulId"
+          "name": "soul_id",
+          "in": "path",
+          "required": true,
+          "description": "Company-scoped Kallfi Soul identifier.",
+          "schema": {
+            "$ref": "#/components/schemas/SoulId"
+          }
         },
         {
-          "$ref": "#/components/parameters/IdempotencyKey"
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": true,
+          "description": "Opaque replay key for this mutation. Repeating the same key with the same request returns the original result; reusing it with different input returns a conflict.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
         },
         {
           "name": "X-Kallfi-Workspace-ID",
@@ -163,13 +223,29 @@
       "method": "POST",
       "path": "/v1/souls/{soul_id}/generations",
       "scope": "workspace",
-      "idempotencyRequired": false,
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
       "parameters": [
         {
-          "$ref": "#/components/parameters/SoulId"
+          "name": "soul_id",
+          "in": "path",
+          "required": true,
+          "description": "Company-scoped Kallfi Soul identifier.",
+          "schema": {
+            "$ref": "#/components/schemas/SoulId"
+          }
         },
         {
-          "$ref": "#/components/parameters/IdempotencyKey"
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": true,
+          "description": "Opaque replay key for this mutation. Repeating the same key with the same request returns the original result; reusing it with different input returns a conflict.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
         },
         {
           "name": "X-Kallfi-Workspace-ID",
@@ -198,10 +274,18 @@
       "method": "GET",
       "path": "/v1/operations/{operation_id}",
       "scope": "workspace",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": false,
       "parameters": [
         {
-          "$ref": "#/components/parameters/OperationId"
+          "name": "operation_id",
+          "in": "path",
+          "required": true,
+          "description": "Company-scoped asynchronous operation identifier.",
+          "schema": {
+            "$ref": "#/components/schemas/OperationId"
+          }
         },
         {
           "name": "X-Kallfi-Workspace-ID",
@@ -221,6 +305,8 @@
       "method": "POST",
       "path": "/v1/posts",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -258,6 +344,8 @@
       "method": "POST",
       "path": "/v1/media/uploads",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -295,6 +383,8 @@
       "method": "POST",
       "path": "/v1/posts/generation-pricing",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -332,6 +422,8 @@
       "method": "POST",
       "path": "/v1/posts/generations",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -369,6 +461,8 @@
       "method": "POST",
       "path": "/v1/souls/{soul_id}/monetize",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -414,6 +508,8 @@
       "method": "POST",
       "path": "/v1/souls/{soul_id}/unmonetize",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -459,6 +555,8 @@
       "method": "POST",
       "path": "/v1/souls/{soul_id}/publish",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -504,6 +602,8 @@
       "method": "POST",
       "path": "/v1/account/actions/createAccountSoul",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -543,6 +643,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountSoul",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -582,6 +684,8 @@
       "method": "POST",
       "path": "/v1/account/actions/listAccountSoulDrafts",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -621,6 +725,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountSoulDraft",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -660,6 +766,8 @@
       "method": "POST",
       "path": "/v1/account/actions/generateAccountSoulLooks",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -699,6 +807,8 @@
       "method": "POST",
       "path": "/v1/account/actions/generateAccountSoulVoice",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -738,6 +848,8 @@
       "method": "POST",
       "path": "/v1/account/actions/selectAccountSoulVoice",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -777,6 +889,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulLanguages",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -816,6 +930,8 @@
       "method": "POST",
       "path": "/v1/account/actions/promoteAccountSoul",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -855,6 +971,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountSoulLore",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -894,6 +1012,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulLore",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -933,6 +1053,8 @@
       "method": "POST",
       "path": "/v1/account/actions/createAccountSoulReferenceUpload",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -972,6 +1094,8 @@
       "method": "POST",
       "path": "/v1/account/actions/finalizeAccountSoulReferenceUpload",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1011,6 +1135,8 @@
       "method": "POST",
       "path": "/v1/account/actions/abandonAccountSoulDraft",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1050,6 +1176,8 @@
       "method": "POST",
       "path": "/v1/account/actions/deleteAccountSoulDraft",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1089,6 +1217,8 @@
       "method": "POST",
       "path": "/v1/account/actions/checkAccountSoulHandle",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1128,6 +1258,8 @@
       "method": "POST",
       "path": "/v1/account/actions/startAccountSoulConversation",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1167,6 +1299,8 @@
       "method": "POST",
       "path": "/v1/account/actions/createAccountSoulResponse",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1206,6 +1340,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountSoulResponses",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1245,6 +1381,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountOperation",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1284,6 +1422,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountCreatorPlan",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1322,6 +1462,8 @@
       "method": "POST",
       "path": "/v1/account/actions/listAccountConversations",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1361,6 +1503,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountUnreadMessageCount",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1400,6 +1544,8 @@
       "method": "POST",
       "path": "/v1/account/actions/markAccountConversationRead",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1439,6 +1585,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountCreatorPerformance",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1478,6 +1626,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountCreatorPerformanceGraph",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1517,6 +1667,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountSoulSettings",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1556,6 +1708,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulAutomationPreferences",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1595,6 +1749,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulGenerationPrices",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1634,6 +1790,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulSubscriptionPrice",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1673,6 +1831,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountSoulDiscountAudience",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1712,6 +1872,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulDiscountAudience",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1751,6 +1913,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulMessageTerms",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1790,6 +1954,8 @@
       "method": "POST",
       "path": "/v1/account/actions/setAccountSoulMessageBudgetEnabled",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1829,6 +1995,8 @@
       "method": "POST",
       "path": "/v1/account/actions/prepareAccountSoulMessageBudget",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1868,6 +2036,8 @@
       "method": "POST",
       "path": "/v1/account/actions/commitAccountSoulMessageBudget",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1907,6 +2077,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountSoulLikenessPolicy",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1946,6 +2118,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulLikenessPolicy",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -1985,6 +2159,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulSurfaceVisibility",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2024,6 +2200,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulHandle",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2063,6 +2241,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulDisplayName",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2102,6 +2282,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountSoulBio",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2141,6 +2323,8 @@
       "method": "POST",
       "path": "/v1/account/actions/deleteAccountSoul",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2180,6 +2364,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountSoulDeletionStatus",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2219,6 +2405,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountPost",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2258,6 +2446,8 @@
       "method": "POST",
       "path": "/v1/account/actions/updateAccountPost",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2297,6 +2487,8 @@
       "method": "POST",
       "path": "/v1/account/actions/deleteAccountPost",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2336,6 +2528,8 @@
       "method": "POST",
       "path": "/v1/account/actions/getAccountPostPublicationStatus",
       "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2375,6 +2569,8 @@
       "method": "POST",
       "path": "/v1/account/actions/prepareAccountPostGenerationReferences",
       "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
       "idempotencyRequired": true,
       "parameters": [
         {
@@ -2404,6 +2600,2753 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/PrepareAccountPostGenerationReferencesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "prepareAccountMessageMedia",
+      "method": "POST",
+      "path": "/v1/account/actions/prepareAccountMessageMedia",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PrepareAccountMessageMediaRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountMessageMediaPreparation",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountMessageMediaPreparation",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountMessageMediaPreparationRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "prepareAccountMessageOffer",
+      "method": "POST",
+      "path": "/v1/account/actions/prepareAccountMessageOffer",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PrepareAccountMessageOfferRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "acceptAccountMessageOffer",
+      "method": "POST",
+      "path": "/v1/account/actions/acceptAccountMessageOffer",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AcceptAccountMessageOfferRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountDmRequests",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountDmRequests",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountDmRequestsRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "promoteAccountDmRequest",
+      "method": "POST",
+      "path": "/v1/account/actions/promoteAccountDmRequest",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PromoteAccountDmRequestRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountPostUploadReceipt",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountPostUploadReceipt",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountPostUploadReceiptRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "editAccountPublishedPostAttachments",
+      "method": "POST",
+      "path": "/v1/account/actions/editAccountPublishedPostAttachments",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/EditAccountPublishedPostAttachmentsRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountDraftPosts",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountDraftPosts",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountDraftPostsRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountDraftPost",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountDraftPost",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountDraftPostRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountDraftPost",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountDraftPost",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountDraftPostRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "deleteAccountDraftPost",
+      "method": "POST",
+      "path": "/v1/account/actions/deleteAccountDraftPost",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DeleteAccountDraftPostRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountDraftPostAttachmentReceipt",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountDraftPostAttachmentReceipt",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountDraftPostAttachmentReceiptRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "scheduleAccountDraftPost",
+      "method": "POST",
+      "path": "/v1/account/actions/scheduleAccountDraftPost",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ScheduleAccountDraftPostRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountPostAssemblyCandidates",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountPostAssemblyCandidates",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountPostAssemblyCandidatesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountPostAttachmentCandidates",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountPostAttachmentCandidates",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountPostAttachmentCandidatesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountDraftPostCandidates",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountDraftPostCandidates",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountDraftPostCandidatesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "createAccountVideoComposition",
+      "method": "POST",
+      "path": "/v1/account/actions/createAccountVideoComposition",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateAccountVideoCompositionRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountVideoComposition",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountVideoComposition",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountVideoCompositionRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "createAccountPostArtworkCrop",
+      "method": "POST",
+      "path": "/v1/account/actions/createAccountPostArtworkCrop",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateAccountPostArtworkCropRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountCreatorUploadConsent",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountCreatorUploadConsent",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountCreatorUploadConsentRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "acceptAccountCreatorUploadConsent",
+      "method": "POST",
+      "path": "/v1/account/actions/acceptAccountCreatorUploadConsent",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AcceptAccountCreatorUploadConsentRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "resolveAccountPostReference",
+      "method": "POST",
+      "path": "/v1/account/actions/resolveAccountPostReference",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ResolveAccountPostReferenceRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountSeries",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountSeries",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountSeriesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountSeries",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountSeries",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountSeriesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "createAccountSeries",
+      "method": "POST",
+      "path": "/v1/account/actions/createAccountSeries",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateAccountSeriesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountSeries",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountSeries",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountSeriesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "deleteAccountSeries",
+      "method": "POST",
+      "path": "/v1/account/actions/deleteAccountSeries",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DeleteAccountSeriesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountSeriesPosts",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountSeriesPosts",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountSeriesPostsRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountSeriesFanCreations",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountSeriesFanCreations",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountSeriesFanCreationsRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountSeriesCanon",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountSeriesCanon",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountSeriesCanonRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "promoteAccountSeriesFanCreation",
+      "method": "POST",
+      "path": "/v1/account/actions/promoteAccountSeriesFanCreation",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PromoteAccountSeriesFanCreationRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountSeriesArtwork",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountSeriesArtwork",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountSeriesArtworkRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "setAccountSeriesPin",
+      "method": "POST",
+      "path": "/v1/account/actions/setAccountSeriesPin",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SetAccountSeriesPinRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountLines",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountLines",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountLinesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountLine",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountLine",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountLineRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "createAccountLine",
+      "method": "POST",
+      "path": "/v1/account/actions/createAccountLine",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateAccountLineRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountLine",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountLine",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountLineRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "deleteAccountLine",
+      "method": "POST",
+      "path": "/v1/account/actions/deleteAccountLine",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DeleteAccountLineRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "moveAccountLine",
+      "method": "POST",
+      "path": "/v1/account/actions/moveAccountLine",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/MoveAccountLineRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountLineCandidates",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountLineCandidates",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountLineCandidatesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountChallenges",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountChallenges",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountChallengesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountChallenge",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountChallenge",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountChallengeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountChallengeCreationOptions",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountChallengeCreationOptions",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountChallengeCreationOptionsRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountChallengeSourceCandidates",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountChallengeSourceCandidates",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountChallengeSourceCandidatesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "createAccountChallenge",
+      "method": "POST",
+      "path": "/v1/account/actions/createAccountChallenge",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateAccountChallengeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountChallenge",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountChallenge",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountChallengeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "manageAccountChallengeLifecycle",
+      "method": "POST",
+      "path": "/v1/account/actions/manageAccountChallengeLifecycle",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ManageAccountChallengeLifecycleRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "quoteAccountChallengeFunding",
+      "method": "POST",
+      "path": "/v1/account/actions/quoteAccountChallengeFunding",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/QuoteAccountChallengeFundingRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "fundAccountChallenge",
+      "method": "POST",
+      "path": "/v1/account/actions/fundAccountChallenge",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FundAccountChallengeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountChallengeCover",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountChallengeCover",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountChallengeCoverRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "setAccountChallengePin",
+      "method": "POST",
+      "path": "/v1/account/actions/setAccountChallengePin",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SetAccountChallengePinRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "listAccountChallengeOwnerSourceCandidates",
+      "method": "POST",
+      "path": "/v1/account/actions/listAccountChallengeOwnerSourceCandidates",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ListAccountChallengeOwnerSourceCandidatesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountChallengeRewardWithdrawal",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountChallengeRewardWithdrawal",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountChallengeRewardWithdrawalRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountSoulGenerationQuote",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountSoulGenerationQuote",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountSoulGenerationQuoteRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountSoulAction",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountSoulAction",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountSoulActionRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountSoulDraftPurpose",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountSoulDraftPurpose",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountSoulDraftPurposeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountSoulPurpose",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountSoulPurpose",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountSoulPurposeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "resolveAccountSoulPublicationWelcome",
+      "method": "POST",
+      "path": "/v1/account/actions/resolveAccountSoulPublicationWelcome",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ResolveAccountSoulPublicationWelcomeRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountSoulSpokenLanguages",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountSoulSpokenLanguages",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountSoulSpokenLanguagesRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "createAccountSoulAvatarUpload",
+      "method": "POST",
+      "path": "/v1/account/actions/createAccountSoulAvatarUpload",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateAccountSoulAvatarUploadRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "finalizeAccountSoulAvatarUpload",
+      "method": "POST",
+      "path": "/v1/account/actions/finalizeAccountSoulAvatarUpload",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FinalizeAccountSoulAvatarUploadRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountSoulAvatar",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountSoulAvatar",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountSoulAvatarRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountSoulAvatarAdmission",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountSoulAvatarAdmission",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountSoulAvatarAdmissionRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "getAccountSoulLookPreview",
+      "method": "POST",
+      "path": "/v1/account/actions/getAccountSoulLookPreview",
+      "scope": "account",
+      "readOnly": true,
+      "responseKind": "image",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GetAccountSoulLookPreviewRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountSoulSubscriberPostDiscount",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountSoulSubscriberPostDiscount",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountSoulSubscriberPostDiscountRequest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operationId": "updateAccountSoulNsfwCreationMode",
+      "method": "POST",
+      "path": "/v1/account/actions/updateAccountSoulNsfwCreationMode",
+      "scope": "account",
+      "readOnly": false,
+      "responseKind": "json",
+      "idempotencyRequired": true,
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+        },
+        {
+          "name": "X-Kallfi-Workspace-ID",
+          "in": "header",
+          "required": false,
+          "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateAccountSoulNsfwCreationModeRequest"
             }
           }
         }

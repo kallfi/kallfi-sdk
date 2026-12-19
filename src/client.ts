@@ -37,6 +37,49 @@ export interface DetailedResponse<T> {
   contentType?: string;
 }
 
+const MAX_PREVIEW_BYTES = 1_048_576;
+
+function isWebpImage(bytes: Uint8Array): boolean {
+  if (bytes.length < 20) return false;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const fourCC = (offset: number) => String.fromCharCode(...bytes.subarray(offset, offset + 4));
+  if (fourCC(0) !== "RIFF" || fourCC(8) !== "WEBP" || view.getUint32(4, true) !== bytes.length - 8)
+    return false;
+  let offset = 12;
+  let image = false;
+  const allowedDimensions = (width: number, height: number) =>
+    width > 0 && width <= 1024 && height > 0 && height <= 1024;
+  while (offset + 8 <= bytes.length) {
+    const tag = fourCC(offset);
+    const size = view.getUint32(offset + 4, true);
+    const body = offset + 8;
+    if (body + size > bytes.length) return false;
+    if (tag === "VP8 ") {
+      if (image || size < 10 || bytes[body + 3] !== 0x9d || bytes[body + 4] !== 0x01 || bytes[body + 5] !== 0x2a)
+        return false;
+      const frameTag = view.getUint16(body, true) | (bytes[body + 2]! << 16);
+      if ((frameTag & 1) !== 0 || (frameTag >>> 5) > size - 10 ||
+          !allowedDimensions(view.getUint16(body + 6, true) & 0x3fff, view.getUint16(body + 8, true) & 0x3fff))
+        return false;
+      image = true;
+    } else if (tag === "VP8L") {
+      if (image || size < 5 || bytes[body] !== 0x2f) return false;
+      const dimensions = view.getUint32(body + 1, true);
+      if ((dimensions >>> 29) !== 0 || !allowedDimensions((dimensions & 0x3fff) + 1, ((dimensions >>> 14) & 0x3fff) + 1))
+        return false;
+      image = true;
+    } else if (tag === "VP8X") {
+      if (size !== 10 || (bytes[body]! & 2) !== 0) return false;
+      const dimension = (start: number) => view.getUint16(start, true) | (bytes[start + 2]! << 16);
+      if (!allowedDimensions(dimension(body + 4) + 1, dimension(body + 7) + 1)) return false;
+    } else if (tag === "ANIM" || tag === "ANMF") {
+      return false;
+    }
+    offset = body + size + size % 2;
+  }
+  return image && offset === bytes.length;
+}
+
 export interface KallfiOptions {
   surface?: KallfiSurface;
   workspaceId?: string;
@@ -320,9 +363,10 @@ export class Kallfi {
     ) {
       throw new TypeError("baseUrl must match the selected canonical surface");
     }
-    this.baseUrl = base.origin;
+    const legacyAlias = base.origin === "https://acr.kallfi.com" || base.origin === "https://acr.kallfi.red";
+    this.baseUrl = legacyAlias ? expectedOrigin : base.origin;
     this.accountBaseUrl =
-      supplied?.origin ?? (surface === "nsfw-disabled" ? "https://kallfi.com" : "https://kallfi.red");
+      supplied && !legacyAlias ? supplied.origin : (surface === "nsfw-disabled" ? "https://kallfi.com" : "https://kallfi.red");
     if (
       options.workspaceId !== undefined &&
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(options.workspaceId)
@@ -417,6 +461,7 @@ export class Kallfi {
         requestPath,
         { ...options, body: args.body },
         "account",
+        operation.responseKind,
       );
     }
     return this.requestDetailed<T>(operation.method, requestPath, {
@@ -502,6 +547,7 @@ export class Kallfi {
     path: string,
     options: DetailedRequestOptions,
     purpose: "business" | "capability" | "account",
+    responseKind: "json" | "image" = "json",
   ): Promise<DetailedResponse<T>> {
     const verb = method.toUpperCase();
     if (!["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"].includes(verb))
@@ -537,11 +583,14 @@ export class Kallfi {
       timedOut = true;
       controller.abort();
     }, timeoutMs);
-    const headers: Record<string, string> = { Accept: "application/json" };
+    const headers: Record<string, string> = {
+      Accept: responseKind === "image" ? "image/webp, application/json" : "application/json",
+    };
     if (purpose !== "capability") headers.Authorization = `Bearer ${this.apiKey}`;
     if (purpose === "business" && this.workspaceId !== undefined)
       headers["X-Kallfi-Workspace-ID"] = this.workspaceId;
-    const responseLimit = purpose === "capability" ? 4096 : this.maxResponseBytes;
+    const responseLimit = purpose === "capability" ? 4096 : responseKind === "image"
+      ? Math.min(MAX_PREVIEW_BYTES, this.maxResponseBytes) : this.maxResponseBytes;
     if (mutation) headers["Idempotency-Key"] = options.idempotencyKey!;
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     const aborted = () =>
@@ -591,11 +640,15 @@ export class Kallfi {
       if (response.status === 204 || verb === "HEAD") {
         void response.body?.cancel().catch(() => undefined);
         if (!response.ok) throw fail("http_error");
+        if (responseKind === "image") throw fail("invalid_image_response");
         return { ...metadata, data: undefined as T };
       }
       const declaredLength = response.headers.get("content-length");
       let rejectionCode: string | undefined;
-      if (contentType !== "application/json" && !contentType?.endsWith("+json")) {
+      const imageResponse = responseKind === "image" && response.ok;
+      if (imageResponse && (response.status !== 200 || contentType !== "image/webp")) {
+        rejectionCode = "invalid_image_response";
+      } else if (!imageResponse && contentType !== "application/json" && !contentType?.endsWith("+json")) {
         rejectionCode = "non_json_response";
       } else if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > responseLimit) {
         rejectionCode = "response_too_large";
@@ -629,6 +682,10 @@ export class Kallfi {
       for (const chunk of chunks) {
         responseBytes.set(chunk, offset);
         offset += chunk.byteLength;
+      }
+      if (imageResponse) {
+        if (!isWebpImage(responseBytes)) throw fail("invalid_image_response");
+        return { ...metadata, data: responseBytes as T };
       }
       let payload: unknown;
       try {

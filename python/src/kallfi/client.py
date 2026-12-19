@@ -47,6 +47,54 @@ _WORKSPACE_CAPABILITY = {
     "explicitWorkspaceScopes": ["organization-runtime"],
     "accountOperationWorkspace": "personal-only",
 }
+_MAX_PREVIEW_BYTES = 1_048_576
+
+
+def _is_webp_image(data: bytes) -> bool:
+    if (len(data) < 20 or data[:4] != b"RIFF" or data[8:12] != b"WEBP"
+            or int.from_bytes(data[4:8], "little") != len(data) - 8):
+        return False
+    offset = 12
+    image = False
+
+    def allowed_dimensions(width: int, height: int) -> bool:
+        return 0 < width <= 1024 and 0 < height <= 1024
+
+    while offset + 8 <= len(data):
+        tag = data[offset:offset + 4]
+        size = int.from_bytes(data[offset + 4:offset + 8], "little")
+        body = offset + 8
+        if body + size > len(data):
+            return False
+        if tag == b"VP8 ":
+            if image or size < 10 or data[body + 3:body + 6] != b"\x9d\x01\x2a":
+                return False
+            frame_tag = int.from_bytes(data[body:body + 3], "little")
+            width = int.from_bytes(data[body + 6:body + 8], "little") & 0x3fff
+            height = int.from_bytes(data[body + 8:body + 10], "little") & 0x3fff
+            if frame_tag & 1 or frame_tag >> 5 > size - 10 or not allowed_dimensions(width, height):
+                return False
+            image = True
+        elif tag == b"VP8L":
+            if image or size < 5 or data[body] != 0x2f:
+                return False
+            dimensions = int.from_bytes(data[body + 1:body + 5], "little")
+            if dimensions >> 29 or not allowed_dimensions(
+                (dimensions & 0x3fff) + 1, ((dimensions >> 14) & 0x3fff) + 1
+            ):
+                return False
+            image = True
+        elif tag == b"VP8X":
+            if size != 10 or data[body] & 2:
+                return False
+            width = int.from_bytes(data[body + 4:body + 7], "little") + 1
+            height = int.from_bytes(data[body + 7:body + 10], "little") + 1
+            if not allowed_dimensions(width, height):
+                return False
+        elif tag in {b"ANIM", b"ANMF"}:
+            return False
+        offset = body + size + size % 2
+    return image and offset == len(data)
 
 
 def _check_workspace_capability(response: httpx.Response, content: bytes) -> None:
@@ -66,21 +114,21 @@ def _check_workspace_capability(response: httpx.Response, content: bytes) -> Non
         raise WorkspaceUnsupportedError("The server does not support safe workspace selection")
 
 
-def _capability_request(client: Any, timeout: float) -> httpx.Request:
+def _capability_request(origin: str, timeout: float) -> httpx.Request:
     # A bare request avoids inherited API authorization, workspace and cookie headers.
     return httpx.Request(
         "GET",
-        client.base_url.join("/v1/capabilities"),
+        origin + "/v1/capabilities",
         headers={"Accept": "application/json", "Cache-Control": "no-cache, no-store"},
         extensions={"timeout": httpx.Timeout(timeout).as_dict()},
     )
 
 
-def _workspace_preflight(client: httpx.Client, timeout: float) -> None:
+def _workspace_preflight(client: httpx.Client, origin: str, timeout: float) -> None:
     deadline = time.monotonic() + timeout
     try:
         response = client.send(
-            _capability_request(client, timeout), stream=True, auth=None, follow_redirects=False
+            _capability_request(origin, timeout), stream=True, auth=None, follow_redirects=False
         )
         try:
             content = bytearray()
@@ -97,11 +145,13 @@ def _workspace_preflight(client: httpx.Client, timeout: float) -> None:
         raise WorkspaceUnsupportedError("Workspace capability discovery failed") from error
 
 
-async def _async_workspace_preflight(client: httpx.AsyncClient, timeout: float) -> None:
+async def _async_workspace_preflight(
+    client: httpx.AsyncClient, origin: str, timeout: float
+) -> None:
     deadline = time.monotonic() + timeout
     try:
         response = await client.send(
-            _capability_request(client, timeout), stream=True, auth=None, follow_redirects=False
+            _capability_request(origin, timeout), stream=True, auth=None, follow_redirects=False
         )
         try:
             content = bytearray()
@@ -314,7 +364,15 @@ def _configuration(
         ):
             raise ValueError("workspace_id must be a canonical RFC-variant UUID version 1..8")
         headers["X-Kallfi-Workspace-ID"] = str(selector)
+    if parsed.hostname in {"acr.kallfi.com", "acr.kallfi.red"}:
+        origin = origins[surface]
     return origin.rstrip("/"), headers
+
+
+def _account_origin(base_url: Optional[str], surface: str) -> str:
+    if base_url and urlparse(base_url).hostname not in {"acr.kallfi.com", "acr.kallfi.red"}:
+        return base_url.rstrip("/")
+    return "https://kallfi.com" if surface == "nsfw-disabled" else "https://kallfi.red"
 
 
 @dataclass(frozen=True)
@@ -340,7 +398,7 @@ def _command(
     body: Any,
     idempotency_key: Optional[str],
     account_origin: str,
-) -> tuple[str, str, dict[str, Any]]:
+) -> tuple[str, str, dict[str, Any], str]:
     if operation_id not in _OPERATIONS:
         raise ValueError("Unknown Kallfi operation")
     operation = _OPERATIONS[operation_id]
@@ -367,17 +425,26 @@ def _command(
     if operation["scope"] == "account":
         prefix = "/api" if urlparse(account_origin).hostname in {"kallfi.com", "kallfi.red"} else ""
         path = account_origin + prefix + path
-    return operation["method"], path, kwargs
+    response_kind = operation["responseKind"]
+    if response_kind == "image":
+        kwargs.setdefault("headers", {})["Accept"] = "image/webp, application/json"
+    return operation["method"], path, kwargs, response_kind
 
 
-def _detailed(response: httpx.Response, content: bytes) -> APIResponse:
+def _detailed(response: httpx.Response, content: bytes, response_kind: str = "json") -> APIResponse:
     if not response.is_success:
         response._content = content
         raise _api_error(response)
-    try:
-        data = json.loads(content) if content else None
-    except ValueError as error:
-        raise KallfiTransportError("Kallfi returned invalid JSON") from error
+    if response_kind == "image":
+        mime_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
+        if response.status_code != 200 or mime_type != "image/webp" or not _is_webp_image(content):
+            raise KallfiTransportError("Kallfi returned an invalid WebP preview")
+        data: Any = content
+    else:
+        try:
+            data = json.loads(content) if content else None
+        except ValueError as error:
+            raise KallfiTransportError("Kallfi returned invalid JSON") from error
     return APIResponse(
         response.status_code,
         data,
@@ -412,9 +479,11 @@ async def _read_async_response(response: httpx.Response, deadline: float, limit:
 
 class _SyncTransport:
     def __init__(
-        self, client: httpx.Client, preflight: Callable[[], float], headers: dict[str, str]
+        self, client: httpx.Client, origin: str, preflight: Callable[[], float],
+        headers: dict[str, str],
     ) -> None:
         self.client = client
+        self.origin = origin
         self.preflight = preflight
         self.headers = headers
 
@@ -427,8 +496,13 @@ class _SyncTransport:
     def send(
         self, method: str, path: str, max_response_bytes: int, **kwargs: Any
     ) -> tuple[httpx.Response, bytes]:
-        if self.client.base_url.host in {"kallfi.com", "kallfi.red"} and path.startswith("/v1/"):
+        if (
+            urlparse(self.origin).hostname in {"kallfi.com", "kallfi.red"}
+            and path.startswith("/v1/")
+        ):
             raise ValueError("Main Kallfi hosts support account operations only")
+        if path.startswith("/v1/"):
+            path = self.origin + path
         remaining = self.preflight()
         deadline = time.monotonic() + remaining
         kwargs["headers"] = {**self.headers, **kwargs.get("headers", {})}
@@ -556,12 +630,14 @@ class Kallfi:
     ) -> None:
         if not api_key.strip():
             raise ValueError("api_key is required")
-        self._account_origin = base_url.rstrip("/") if base_url else (
-            "https://kallfi.com" if surface == "nsfw-disabled" else "https://kallfi.red"
-        )
+        requested_origin = base_url.rstrip("/") if base_url else None
+        self._account_origin = _account_origin(base_url, surface)
         base_url, headers = _configuration(api_key, base_url, surface, workspace_id)
-        if http_client is not None and str(http_client.base_url).rstrip("/") != base_url:
+        if http_client is not None and str(http_client.base_url).rstrip("/") not in {
+            requested_origin, base_url
+        }:
             raise ValueError("http_client base_url must match the selected API origin")
+        self._business_origin = base_url
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be finite and positive")
         self._timeout = timeout
@@ -572,7 +648,7 @@ class Kallfi:
         )
         if "x-kallfi-workspace-id" in self._client.headers:
             raise ValueError("http_client must not preconfigure workspace selection")
-        self._transport = _SyncTransport(self._client, self._ensure_workspace, headers)
+        self._transport = _SyncTransport(self._client, base_url, self._ensure_workspace, headers)
         self.source_assets = _SourceAssets(self._transport)
         self.souls = _Souls(self._transport)
         self.operations = _Operations(self._transport)
@@ -580,7 +656,7 @@ class Kallfi:
     def _ensure_workspace(self) -> float:
         started = time.monotonic()
         if self._workspace_id is not None:
-            _workspace_preflight(self._client, self._timeout)
+            _workspace_preflight(self._client, self._business_origin, self._timeout)
         remaining = self._timeout - (time.monotonic() - started)
         if remaining <= 0:
             raise KallfiTimeoutError("Workspace discovery exhausted the request timeout budget")
@@ -599,7 +675,7 @@ class Kallfi:
         """Execute one canonical operation once; no automatic mutation retries."""
         if max_response_bytes <= 0:
             raise ValueError("max_response_bytes must be positive")
-        method, path, kwargs = _command(
+        method, path, kwargs, response_kind = _command(
             operation_id,
             self._workspace_id,
             path_params,
@@ -607,10 +683,12 @@ class Kallfi:
             idempotency_key,
             self._account_origin,
         )
+        if response_kind == "image":
+            max_response_bytes = min(max_response_bytes, _MAX_PREVIEW_BYTES)
         response, content = self._transport.send(
             method, path, max_response_bytes, params=query, **kwargs
         )
-        return _detailed(response, content)
+        return _detailed(response, content, response_kind)
 
     @classmethod
     def from_env(cls, **kwargs: Any) -> Kallfi:
@@ -634,11 +712,13 @@ class _AsyncTransport:
     def __init__(
         self,
         client: httpx.AsyncClient,
+        origin: str,
         preflight: Callable[[], Awaitable[float]],
         headers: dict[str, str],
         timeout: float,
     ) -> None:
         self.client = client
+        self.origin = origin
         self.preflight = preflight
         self.headers = headers
         self.timeout = timeout
@@ -662,8 +742,13 @@ class _AsyncTransport:
     async def send(
         self, method: str, path: str, max_response_bytes: int, **kwargs: Any
     ) -> tuple[httpx.Response, bytes]:
-        if self.client.base_url.host in {"kallfi.com", "kallfi.red"} and path.startswith("/v1/"):
+        if (
+            urlparse(self.origin).hostname in {"kallfi.com", "kallfi.red"}
+            and path.startswith("/v1/")
+        ):
             raise ValueError("Main Kallfi hosts support account operations only")
+        if path.startswith("/v1/"):
+            path = self.origin + path
         remaining = await self.preflight()
         deadline = time.monotonic() + remaining
         kwargs["headers"] = {**self.headers, **kwargs.get("headers", {})}
@@ -793,12 +878,14 @@ class AsyncKallfi:
     ) -> None:
         if not api_key.strip():
             raise ValueError("api_key is required")
-        self._account_origin = base_url.rstrip("/") if base_url else (
-            "https://kallfi.com" if surface == "nsfw-disabled" else "https://kallfi.red"
-        )
+        requested_origin = base_url.rstrip("/") if base_url else None
+        self._account_origin = _account_origin(base_url, surface)
         base_url, headers = _configuration(api_key, base_url, surface, workspace_id)
-        if http_client is not None and str(http_client.base_url).rstrip("/") != base_url:
+        if http_client is not None and str(http_client.base_url).rstrip("/") not in {
+            requested_origin, base_url
+        }:
             raise ValueError("http_client base_url must match the selected API origin")
+        self._business_origin = base_url
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be finite and positive")
         self._timeout = timeout
@@ -810,7 +897,7 @@ class AsyncKallfi:
         if "x-kallfi-workspace-id" in self._client.headers:
             raise ValueError("http_client must not preconfigure workspace selection")
         self._transport = _AsyncTransport(
-            self._client, self._ensure_workspace, headers, self._timeout
+            self._client, base_url, self._ensure_workspace, headers, self._timeout
         )
         self.source_assets = _AsyncSourceAssets(self._transport)
         self.souls = _AsyncSouls(self._transport)
@@ -821,7 +908,8 @@ class AsyncKallfi:
         if self._workspace_id is not None:
             try:
                 await asyncio.wait_for(
-                    _async_workspace_preflight(self._client, self._timeout), timeout=self._timeout
+                    _async_workspace_preflight(self._client, self._business_origin, self._timeout),
+                    timeout=self._timeout
                 )
             except asyncio.TimeoutError as error:
                 raise KallfiTimeoutError("Workspace capability discovery timed out") from error
@@ -870,7 +958,7 @@ class AsyncKallfi:
         """Execute one canonical operation once; no automatic mutation retries."""
         if max_response_bytes <= 0:
             raise ValueError("max_response_bytes must be positive")
-        method, path, kwargs = _command(
+        method, path, kwargs, response_kind = _command(
             operation_id,
             self._workspace_id,
             path_params,
@@ -878,10 +966,12 @@ class AsyncKallfi:
             idempotency_key,
             self._account_origin,
         )
+        if response_kind == "image":
+            max_response_bytes = min(max_response_bytes, _MAX_PREVIEW_BYTES)
         response, content = await self._transport.send(
             method, path, max_response_bytes, params=query, **kwargs
         )
-        return _detailed(response, content)
+        return _detailed(response, content, response_kind)
 
     @classmethod
     def from_env(cls, **kwargs: Any) -> AsyncKallfi:

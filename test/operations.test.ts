@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { Kallfi, KallfiNetworkError } from '../dist/client.js';
+import { Kallfi, KallfiApiError, KallfiNetworkError } from '../dist/client.js';
 import { KALLFI_OPERATIONS } from '../dist/operations.js';
+const previewBytes = Buffer.from('UklGRjIAAABXRUJQVlA4ICYAAACQAQCdASoCAAIAAgA0JZgCdLoAA5gA/vdZL+rsT4UIJ9fAFPEgAA==', 'base64');
 const json=()=>new Response('{}',{status:200,headers:{'content-type':'application/json'}});
 test('all canonical operations dispatch generated method/path/body only through detailed transport',async()=>{
  const canonical=JSON.parse(readFileSync(new URL('../openapi/openapi.v1.json',import.meta.url),'utf8')) as {paths:Record<string,Record<string,{operationId?:string}>>};
@@ -11,7 +12,7 @@ test('all canonical operations dispatch generated method/path/body only through 
  assert.deepEqual(Object.keys(KALLFI_OPERATIONS).sort(),ids.sort());
  for(const [operationId,operation] of Object.entries(KALLFI_OPERATIONS)){
   const calls:Array<{url:string;init:RequestInit}>=[];
-  const client=new Kallfi({apiKey:'private-fixture',fetch:async(url,init)=>{calls.push({url:String(url),init:init!});return json();}});
+  const client=new Kallfi({apiKey:'private-fixture',fetch:async(url,init)=>{calls.push({url:String(url),init:init!});return operation.responseKind === 'image' ? new Response(previewBytes, {headers:{'content-type':'image/webp'}}) : json();}});
   const path=Object.fromEntries(operation.pathParameters.map(parameter=>[parameter.name,parameter.name==='soul_id'?'soul_owned':'op_owned']));
   const args={...(Object.keys(path).length?{path}:{}),...(operation.bodyRequired?{body:{fixture:true}}:{})};
   const result=await client.operation(operationId as keyof typeof KALLFI_OPERATIONS,args,{idempotencyKey:'fixed-intent'});
@@ -61,4 +62,82 @@ test('synchronous custom-fetch abort plus rejecting promise is observed with no 
   await assert.rejects(()=>client.requestDetailed('GET','/v1/operations/op',{signal:signal.signal}),KallfiNetworkError);
   await new Promise(resolve=>setTimeout(resolve,0));assert.deepEqual(unhandled,[]);
  }finally{process.removeListener('unhandledRejection',listener);}
+});
+
+test('legacy ACR origins and defaults dispatch each operation scope to its same-surface live host', async () => {
+  for (const domain of ['com', 'red']) {
+    for (const legacy of [false, true]) {
+      const calls: string[] = [];
+      const client = new Kallfi({
+        apiKey: 'fixture-no-network',
+        surface: domain === 'com' ? 'nsfw-disabled' : 'nsfw-enabled',
+        ...(legacy ? { baseUrl: `https://acr.kallfi.${domain}` } : {}),
+        fetch: async url => {
+          calls.push(String(url));
+          return new Response('{"error":{"code":"fixture_failure"}}', {status: 503, headers: {'content-type': 'application/json'}});
+        },
+      });
+      await assert.rejects(client.operation('getAccountCreatorPlan', {body: {}}, {idempotencyKey: 'fixture'}), KallfiApiError);
+      await assert.rejects(client.operation('getSoul', {path: {soul_id: 'soul_fixture'}}), KallfiApiError);
+      assert.deepEqual(calls, [
+        `https://kallfi.${domain}/api/v1/account/actions/getAccountCreatorPlan`,
+        `https://api.kallfi.${domain}/v1/souls/soul_fixture`,
+      ]);
+    }
+    const workspaceCalls: string[] = [];
+    const workspaceId = '00000000-0000-4000-8000-000000000001';
+    const team = new Kallfi({
+      apiKey: 'fixture-no-network', surface: domain === 'com' ? 'nsfw-disabled' : 'nsfw-enabled',
+      baseUrl: `https://acr.kallfi.${domain}`, workspaceId,
+      fetch: async (url, init) => {
+        workspaceCalls.push(String(url));
+        const headers = init!.headers as Record<string, string>;
+        if (String(url).endsWith('/v1/capabilities')) {
+          assert.equal(headers.Authorization, undefined);
+          assert.equal(headers['X-Kallfi-Workspace-ID'], undefined);
+          return new Response(JSON.stringify({protocolVersion:1,workspaceSelection:'account-principal-v1',selectorHeader:'X-Kallfi-Workspace-ID',omittedWorkspace:'personal',explicitWorkspaceScopes:['organization-runtime'],accountOperationWorkspace:'personal-only'}), {headers:{'content-type':'application/json'}});
+        }
+        assert.equal(headers['X-Kallfi-Workspace-ID'], workspaceId);
+        return json();
+      },
+    });
+    await team.operation('getSoul', {path: {soul_id: 'soul_fixture'}});
+    assert.deepEqual(workspaceCalls, [
+      `https://api.kallfi.${domain}/v1/capabilities`,
+      `https://api.kallfi.${domain}/v1/souls/soul_fixture`,
+    ]);
+  }
+});
+
+test('only the exact Soul preview operation accepts bounded WebP bytes and preserves JSON errors', async () => {
+  const request = {body: {query: {draftId: 'fixture-draft', assetId: 'fixture-asset', epoch: '1'}}};
+  const options = {idempotencyKey: 'fixture-preview'};
+  const oversizedFrame = Buffer.from(previewBytes);
+  oversizedFrame.writeUInt16LE(1025, 26);
+  const fixtures = [
+    {status: 200, mime: 'image/webp', body: previewBytes, expected: null},
+    {status: 200, mime: 'image/webp', body: Buffer.from('UklGRlIAAABXRUJQVlA4WAoAAAAQAAAAAQAAAQAAQUxQSAUAAAAAZP//ZABWUDggJgAAAJABAJ0BKgIAAgACADQlmAJ0ugADmAD+91kv6uxPhQgn18AU8SAA', 'base64'), expected: null},
+    {status: 200, mime: 'image/webp', body: Buffer.from('UklGRiAAAABXRUJQVlA4TBQAAAAvAUAAEA8wMkMxZCfbjEOsQET/Iw==', 'base64'), expected: null},
+    {status: 200, mime: 'image/png', body: previewBytes, expected: 'invalid_image_response'},
+    {status: 200, mime: 'application/json', body: '{}', expected: 'invalid_image_response'},
+    {status: 200, mime: 'image/webp', body: new Uint8Array([0, 1, 2]), expected: 'invalid_image_response'},
+    {status: 200, mime: 'image/webp', body: oversizedFrame, expected: 'invalid_image_response'},
+    {status: 200, mime: 'image/webp', body: new Uint8Array(1_048_577), expected: 'response_too_large'},
+    {status: 403, mime: 'application/json', body: '{"error":{"code":"forbidden"}}', expected: 'forbidden'},
+  ];
+  for (const fixture of fixtures) {
+    let calls = 0;
+    const client = new Kallfi({apiKey: 'fixture-no-network', fetch: async (url, init) => {
+      calls++;
+      assert.equal(String(url), 'https://kallfi.com/api/v1/account/actions/getAccountSoulLookPreview');
+      assert.equal((init!.headers as Record<string, string>).Accept, 'image/webp, application/json');
+      return new Response(fixture.body, {status: fixture.status, headers: {'content-type': fixture.mime}});
+    }});
+    const result = client.operation<Uint8Array>('getAccountSoulLookPreview', request, options);
+    if (fixture.expected) await assert.rejects(result, error => error instanceof KallfiApiError && error.code === fixture.expected);
+    else assert.deepEqual((await result).data, new Uint8Array(fixture.body as Uint8Array));
+    assert.equal(calls, 1);
+  }
+  const ordinary = new Kallfi({apiKey: 'fixture-no-network', fetch: async () => new Response(previewBytes, {headers: {'content-type': 'image/webp'}})});
+  await assert.rejects(ordinary.operation('getAccountCreatorPlan', {body:{}}, options), error => error instanceof KallfiApiError && error.code === 'non_json_response');
 });

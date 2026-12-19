@@ -1,6 +1,6 @@
 # Kallfi JavaScript SDK
 
-Typed, server-side JavaScript and TypeScript client for the Kallfi API. Supports the canonical 63-operation API with generated request and response types.
+Typed, server-side JavaScript and TypeScript client for the Kallfi API. Supports the bundled canonical OpenAPI contract with generated request and response types.
 
 ## Install
 
@@ -36,7 +36,8 @@ Use the key issued for the selected surface. Never put API keys in browser bundl
 - `operation(operationId, arguments, options)` calls canonical operations with `path`, `query`, and `body` arguments. Responses expose `status`, `data`, and optional request metadata.
 - `sourceAssets`, `souls`, and `operations` provide resource helpers. Request and response types are exported from `@kallfi/sdk`.
 - Account operations use the current Personal account. An explicit `workspaceId` applies only to supported organization-resource operations; it is rejected for Account operations.
-- Mutations require a caller-owned idempotency key. Keep the same intent and payload when reconciling an uncertain outcome; do not automatically repeat a paid action.
+- Every transport POST requires a caller-owned idempotency key, including read-only Account actions. Keep the same intent and payload when reconciling an uncertain outcome. Never automatically repeat a paid action.
+- `KALLFI_OPERATIONS` exposes the generated operation descriptors, including semantic `readOnly`, command scope and transport idempotency. `KALLFI_OPENAPI_SHA256` identifies the exact bundled contract.
 - `KallfiApiError` exposes stable `status` and `code` fields. Network and timeout failures use `KallfiNetworkError` and `KallfiTimeoutError`.
 
 ## Documentation and support
@@ -51,7 +52,11 @@ MIT. See [LICENSE](./LICENSE).
 
 ### Account API hosts
 
-Account-scoped `operation()` calls use `https://kallfi.com/api/v1` or `https://kallfi.red/api/v1` by default. The ACR dashboard hosts remain suspended. Legacy Enterprise resources default to `https://api.kallfi.com/v1` or `https://api.kallfi.red/v1` and are not exposed on the main hosts. An explicit `baseUrl` preserves the selected trusted host; selecting a main host admits account operations only. Surface matching, no redirects, caller-owned mutation idempotency and authoritative lifecycle state remain unchanged. These source changes require package publication and a hosted API release before they establish runtime availability.
+Account-scoped `operation()` calls use `https://kallfi.com/api/v1` or `https://kallfi.red/api/v1` by default. Legacy Enterprise resources default to `https://api.kallfi.com/v1` or `https://api.kallfi.red/v1`. The previously accepted `acr.kallfi.com` and `acr.kallfi.red` origins resolve to these live same-surface hosts according to command scope. An explicit registered live origin preserves the selected host. Selecting a main host admits Account operations only. Surface matching, caller-owned transport idempotency, disabled redirects and authoritative lifecycle state remain in force.
+
+### Private Soul look preview
+
+`operation<Uint8Array>("getAccountSoulLookPreview", ...)` gives an authorized caller the canonical WebP preview bytes and response metadata. Supply the draft/asset identifiers and exact preview query from the canonical request schema, with a caller-owned idempotency UUID. The server owns access and content policy. The client accepts only a successful bounded static WebP response (1 MiB and 1024 pixels per dimension); typed JSON API errors remain available through `KallfiApiError`. Other operations use JSON.
 
 ### Uploaded generation references
 

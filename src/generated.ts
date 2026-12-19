@@ -1,6 +1,6 @@
 /* eslint-disable */
 // GENERATED FILE. Do not edit by hand; run `npm run generate`.
-// OpenAPI snapshot SHA-256: 25ddb0f4833af18e397585c0e8bc94b17d12ac40b382d5e4396381cb635fd60e
+// OpenAPI snapshot SHA-256: 412cbe17b807fb1149459a00b9372dd8b57093cdd6a3c74c9def425d6ea01262
 
 export interface ErrorResponse {
   "error": {
@@ -225,7 +225,7 @@ export type ManagedProductSoulId = string;
 
 export interface ProductSoulMonetizationRequest {
   "expectedProjectionRevision": string;
-  "replacedSoulId"?: unknown;
+  "replacedSoulId"?: string | null;
 }
 
 export interface ProductSoulUnmonetizationRequest {
@@ -236,39 +236,186 @@ export type ProductSoulPublishRequest = Record<string, unknown>;
 
 export interface ProductPostRequest {
   "caption": string;
-  "mediaType": "image" | "video";
-  "entityId"?: unknown;
-  "mediaAttachments"?: ReadonlyArray<Record<string, unknown>>;
-  "imageAttachments"?: ReadonlyArray<Record<string, unknown>>;
-  "mediaFitMode"?: string;
+  "mediaType": "image" | "video" | "mixed";
+  "entityId": string | null;
+  "mediaAttachments"?: ReadonlyArray<{
+  "sourcePostId": string;
+  "sourceAssetId"?: string;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "mediaType": "image";
+  "cloudflareImageId"?: string;
+  "imageUrl"?: string;
+  "pendingUploadId": string;
+  "rawDimensions"?: Record<string, unknown>;
+  "matteAnalysis"?: Record<string, unknown>;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "mediaType": "video";
+  "muxUploadId": string;
+  "muxAssetId"?: string;
+  "muxPlaybackId"?: string;
+  "duration"?: number | null;
+  "rawDimensions"?: Record<string, unknown>;
+  "matteAnalysis"?: Record<string, unknown>;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+}>;
+  "imageAttachments"?: ReadonlyArray<{
+  "mediaType"?: "image";
+  "cloudflareImageId"?: string;
+  "imageUrl"?: string;
+  "pendingUploadId": string;
+  "rawDimensions"?: Record<string, unknown>;
+  "matteAnalysis"?: Record<string, unknown>;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+}>;
+  "mediaFitMode"?: "pad" | "crop";
   "muxUploadId"?: string;
   "muxAssetId"?: string;
   "muxPlaybackId"?: string;
-  "duration"?: number;
+  "duration"?: number | null;
   "rawDimensions"?: Record<string, unknown>;
   "matteAnalysis"?: Record<string, unknown>;
   "cloudflareImageId"?: string;
   "imageUrl"?: string;
   "pendingUploadId"?: string;
   "isPrivate"?: boolean;
-  "privateAccessMode"?: string;
+  "privateAccessMode"?: "subscription" | "ppv" | "both";
   "ppvCostGems"?: number;
-  "involvedSouls"?: ReadonlyArray<Record<string, unknown>>;
+  "involvedSouls"?: string | ReadonlyArray<Record<string, unknown>>;
+  "userId"?: string;
+  "isDraft"?: boolean;
+  "publishAt"?: string;
+  "paidPreview"?: {
+  "kind": "image";
+} | {
+  "kind": "video";
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
 }
 
 export interface ProductMediaUploadRequest {
-  "operation"?: "create" | "finalize";
-  "surface": string;
-  "mediaType": "image" | "video";
+  "surface": "post" | "generation_reference" | "avatar" | "message" | "sponsor" | "complaint" | "account_deletion";
+  "mediaType": "image" | "video" | "audio";
+  "operation"?: "create" | "finalize" | "status";
   "imageId"?: string;
   "pendingId"?: string;
+  "uploadId"?: string;
+  "fileSizeBytes"?: number;
+  "requireSignedPlayback"?: true;
 }
 
 export interface ProductGenerateRequest {
   "version": 2 | 3;
   "safetyClass"?: "sfw" | "nsfw";
   "outputOwner": {
-  "entityId": unknown;
+  "entityId": string | null;
 };
   "prompt": string;
   "controls": {
@@ -286,7 +433,7 @@ export interface ProductGenerateRequest {
   "type": "post_image";
   "postId": string;
   "position": number;
-  "assetId"?: unknown;
+  "assetId"?: string | null;
 } | {
   "type": "post_video_frame";
   "postId": string;
@@ -311,31 +458,49 @@ export interface ProductGenerateRequest {
 
 export interface AccountConversationStartBody {
   "targetUserId": string;
-  "recipientEntityId"?: unknown;
-  "entityId"?: unknown;
+  "recipientEntityId"?: string | null;
+  "entityId"?: string | null;
 }
 
 export interface AccountConversationSendBody {
   "body"?: string;
   "media"?: ReadonlyArray<Record<string, unknown>>;
   "lockOffer"?: boolean;
-  "offerCost"?: unknown;
-  "recipientEntityId"?: unknown;
+  "offerCost"?: number | null;
+  "recipientEntityId"?: string | null;
   "replyToMessageId"?: string;
   "nextMessageBilling"?: Record<string, unknown>;
   "billing"?: Record<string, unknown>;
 }
 
 export interface CreateAccountSoulRequest {
-  "body"?: {
-  "setupActionId"?: string;
+  "body": {
+  "setupActionId": string;
   "actionId"?: string;
-  "sourceDescription"?: string;
-  "requestedIdentity"?: Record<string, unknown>;
+  "sourceDescription": string;
+  "requestedIdentity": {
+  "kind": "human" | "anime" | "creature" | "auto";
+  "humanPresentation"?: "female" | "male" | null;
+  "humanAnatomy"?: "vagina" | "penis";
+  "creaturePresentation"?: "female" | "male" | "non-binary";
+};
+  "appearanceContractVersion"?: 2;
+  "references"?: ReadonlyArray<{
+  "imageAssetId": string;
+}>;
   "pendingUploadId"?: string;
   "cloudflareImageId"?: string;
-  "references"?: ReadonlyArray<Record<string, unknown>>;
-  "expectedCommercialCommitment"?: Record<string, unknown>;
+  "expectedCommercialCommitment": {
+  "version": 1;
+  "configuredValueCents": number;
+  "chargeValueCents": number;
+  "visibleGems": number;
+  "bonusSpendPolicy": "bonus_first_then_bought";
+  "newSoulAllowanceRevision"?: number;
+};
+  "purposeIds"?: ReadonlyArray<"talk" | "stories" | "learn" | "bond" | "self" | "pleasure">;
+  "purpose"?: "talk" | "stories" | "learn" | "bond" | "self" | "pleasure";
+  "purposeDetail"?: string | null;
 };
   "query"?: Record<string, unknown>;
 }
@@ -356,51 +521,74 @@ export interface GetAccountSoulDraftRequest {
   "body"?: Record<string, unknown>;
   "query"?: {
   "draftId"?: string;
-  "inspiration"?: string;
+  "inspiration"?: "1";
 };
 }
 
 export interface GenerateAccountSoulLooksRequest {
-  "body"?: {
-  "draftId"?: string;
-  "expectedRevision"?: number;
+  "body": {
+  "draftId": string;
+  "expectedRevision": number;
   "actionId"?: string;
-  "sourceDescription"?: string;
-  "requestedIdentity"?: Record<string, unknown>;
-  "references"?: ReadonlyArray<Record<string, unknown>>;
+  "sourceDescription": string;
+  "requestedIdentity": {
+  "kind": "human" | "anime" | "creature" | "auto";
+  "humanPresentation"?: "female" | "male" | null;
+  "humanAnatomy"?: "vagina" | "penis";
+  "creaturePresentation"?: "female" | "male" | "non-binary";
+};
+  "appearanceContractVersion"?: 2;
+  "references"?: ReadonlyArray<{
+  "imageAssetId": string;
+}>;
   "pendingUploadId"?: string;
   "cloudflareImageId"?: string;
-  "expectedCommercialCommitment"?: Record<string, unknown>;
+  "expectedCommercialCommitment": {
+  "version": 1;
+  "configuredValueCents": number;
+  "chargeValueCents": number;
+  "visibleGems": number;
+  "bonusSpendPolicy": "bonus_first_then_bought";
+  "newSoulAllowanceRevision"?: number;
+};
+  "sourceDisposition"?: "preserve" | "remove" | "replace";
 };
   "query"?: Record<string, unknown>;
 }
 
 export interface GenerateAccountSoulVoiceRequest {
-  "body"?: {
-  "draftId"?: string;
-  "expectedRevision"?: number;
+  "body": {
+  "draftId": string;
+  "expectedRevision": number;
   "actionId"?: string;
-  "prompt"?: string;
-  "expectedCommercialCommitment"?: Record<string, unknown>;
+  "prompt": string;
+  "expectedCommercialCommitment": {
+  "version": 1;
+  "configuredValueCents": number;
+  "chargeValueCents": number;
+  "visibleGems": number;
+  "bonusSpendPolicy": "bonus_first_then_bought";
+  "newSoulAllowanceRevision"?: number;
+};
 };
   "query"?: Record<string, unknown>;
 }
 
 export interface SelectAccountSoulVoiceRequest {
-  "body"?: {
-  "draftId"?: string;
-  "expectedRevision"?: number;
-  "candidateId"?: string;
+  "body": {
+  "draftId": string;
+  "expectedRevision": number;
+  "candidateId": string;
 };
   "query"?: Record<string, unknown>;
 }
 
 export interface UpdateAccountSoulLanguagesRequest {
-  "body"?: {
-  "draftId"?: string;
-  "expectedDetailsRevision"?: number;
-  "expectedRevision"?: number;
-  "spokenLanguages"?: ReadonlyArray<string>;
+  "body": {
+  "draftId": string;
+  "expectedRevision": number;
+  "expectedDetailsRevision": number;
+  "spokenLanguages": ReadonlyArray<"english" | "chinese" | "spanish" | "french" | "german" | "italian" | "portuguese" | "russian" | "polish" | "arabic" | "turkish" | "persian" | "japanese" | "korean" | "hungarian" | "czech" | "danish" | "swedish" | "greek">;
 };
   "query"?: Record<string, unknown>;
 }
@@ -413,7 +601,7 @@ export interface PromoteAccountSoulRequest {
   "displayName": string;
   "profileHandle": string;
   "publicHandlePolicyVersion": 3;
-  "spokenLanguages": ReadonlyArray<string>;
+  "spokenLanguages": ReadonlyArray<"english" | "chinese" | "spanish" | "french" | "german" | "italian" | "portuguese" | "russian" | "polish" | "arabic" | "turkish" | "persian" | "japanese" | "korean" | "hungarian" | "czech" | "danish" | "swedish" | "greek">;
   "loreInput": string;
   "publishIntentId"?: string;
 };
@@ -428,67 +616,216 @@ export interface GetAccountSoulLoreRequest {
 }
 
 export interface UpdateAccountSoulLoreRequest {
-  "body"?: {
+  "body": {
   "entityId"?: string;
   "extension"?: string;
   "addition"?: string;
-  "soulTagging"?: Record<string, unknown>;
+  "soulTagging"?: {
+  "nsfwOnly"?: boolean;
+};
 };
   "query"?: Record<string, unknown>;
 }
 
 export interface CreateAccountSoulReferenceUploadRequest {
-  "body"?: Record<string, unknown>;
+  "body"?: {
+  "surface"?: "generation_reference";
+  "mediaType"?: "image";
+  "operation"?: "create";
+};
   "query"?: Record<string, unknown>;
 }
 
 export interface FinalizeAccountSoulReferenceUploadRequest {
-  "body"?: {
-  "imageId"?: string;
-  "pendingId"?: string;
+  "body": {
+  "surface"?: "generation_reference";
+  "mediaType"?: "image";
+  "operation"?: "finalize";
+  "imageId": string;
+  "pendingId": string;
 };
   "query"?: Record<string, unknown>;
 }
 
 export interface AbandonAccountSoulDraftRequest {
-  "body"?: {
-  "draftId"?: string;
-  "expectedRevision"?: number;
+  "body": {
+  "draftId": string;
+  "expectedRevision": number;
 };
   "query"?: Record<string, unknown>;
 }
 
 export interface DeleteAccountSoulDraftRequest {
-  "body"?: {
-  "draftId"?: string;
-  "expectedRevision"?: number;
+  "body": {
+  "draftId": string;
+  "expectedRevision": number;
 };
   "query"?: Record<string, unknown>;
 }
 
 export interface CheckAccountSoulHandleRequest {
   "body"?: Record<string, unknown>;
-  "query"?: {
-  "draftId"?: string;
-  "publicHandlePolicyVersion"?: string;
-  "handle"?: string;
+  "query": {
+  "draftId": string;
+  "publicHandlePolicyVersion": "3";
+  "handle": string;
 };
 }
 
 export interface StartAccountSoulConversationRequest {
-  "body"?: AccountConversationStartBody;
+  "body": {
+  "targetUserId": string;
+  "recipientEntityId"?: string | null;
+  "entityId"?: string | null;
+};
   "query"?: Record<string, unknown>;
 }
 
 export interface CreateAccountSoulResponseRequest {
-  "body"?: AccountConversationSendBody;
+  "body": {
+  "body"?: string;
+  "media"?: ReadonlyArray<{
+  "type": "audio" | "image" | "video";
+  "assetId"?: string;
+  "muxAssetId"?: string | null;
+  "muxPlaybackId"?: string | null;
+  "cloudflareImageId"?: string | null;
+  "imageUrl"?: string | null;
+  "previewCloudflareImageId"?: string | null;
+  "previewImageUrl"?: string | null;
+  "duration"?: number | null;
+}>;
+  "lockOffer"?: boolean;
+  "offerCost"?: number | null;
+  "recipientEntityId"?: string | null;
+  "targetEntityId"?: string | null;
+  "entityId"?: string | null;
+  "replyToMessageId"?: string | null;
+  "reply_to_message_id"?: string | null;
+  "nextMessageBilling"?: {
+  "source": "not_applicable" | "subscription_free_message" | "creator_budget" | "bonus_gems" | "real_gems";
+  "payer": "none" | "creator_budget" | "subscription_benefit" | "fan";
+  "fanChargeState": "free" | "paid";
+  "chargedVisibleGems": number;
+  "visibleGemHalfUnits"?: number | null;
+  "chargedValueCents": number;
+  "resolvedAt": string;
+  "expiresAt": string;
+  "policyVersionId": string | null;
+  "gemValueVersionId": string | null;
+  "creatorBudgetId": string | null;
+  "creatorBudgetVersion": number | null;
+  "commercialTermsId"?: string | null;
+  "commercialTermsVersion"?: number | null;
+  "commercialTermsMode"?: "creator_funded" | "fan_paid" | null;
+  "configuredFanPriceValueCents"?: number | null;
+  "chargedFanPriceValueCents"?: number | null;
+  "fanPriceHalfGemUnits"?: number | null;
+  "effectiveMinValueCents"?: number | null;
+  "effectiveMinHalfGemUnits"?: number | null;
+  "maxValueCents"?: number | null;
+  "maxHalfGemUnits"?: number | null;
+  "operationCostValueCents"?: number | null;
+  "operationCostPolicyVersionId"?: string | null;
+  "priceBoundsPolicyVersionId"?: string | null;
+  "centsPerGemSnapshot"?: number | null;
+  "bonusEligible"?: boolean | null;
+  "bonusAllowancePolicyVersionId"?: string | null;
+  "dependencyFingerprint"?: string | null;
+} | null;
+  "billing"?: {
+  "source": "not_applicable" | "subscription_free_message" | "creator_budget" | "bonus_gems" | "real_gems";
+  "payer": "none" | "creator_budget" | "subscription_benefit" | "fan";
+  "fanChargeState": "free" | "paid";
+  "chargedVisibleGems": number;
+  "visibleGemHalfUnits"?: number | null;
+  "chargedValueCents": number;
+  "resolvedAt": string;
+  "expiresAt": string;
+  "policyVersionId": string | null;
+  "gemValueVersionId": string | null;
+  "creatorBudgetId": string | null;
+  "creatorBudgetVersion": number | null;
+  "commercialTermsId"?: string | null;
+  "commercialTermsVersion"?: number | null;
+  "commercialTermsMode"?: "creator_funded" | "fan_paid" | null;
+  "configuredFanPriceValueCents"?: number | null;
+  "chargedFanPriceValueCents"?: number | null;
+  "fanPriceHalfGemUnits"?: number | null;
+  "effectiveMinValueCents"?: number | null;
+  "effectiveMinHalfGemUnits"?: number | null;
+  "maxValueCents"?: number | null;
+  "maxHalfGemUnits"?: number | null;
+  "operationCostValueCents"?: number | null;
+  "operationCostPolicyVersionId"?: string | null;
+  "priceBoundsPolicyVersionId"?: string | null;
+  "centsPerGemSnapshot"?: number | null;
+  "bonusEligible"?: boolean | null;
+  "bonusAllowancePolicyVersionId"?: string | null;
+  "dependencyFingerprint"?: string | null;
+} | null;
+  "mediaPreflightReceipt"?: {
+  "version": 1;
+  "stageId": string;
+  "bindingFingerprint": string;
+};
+  "mediaPreflightDraftId"?: string;
+  "mediaPreflightBodyRevision"?: number;
+} | {
+  "batchVersion": 1;
+  "batchId": string;
+  "actions": ReadonlyArray<{
+  "ordinal": number;
+  "actionId": string;
+  "body": string;
+  "replyToMessageId": string | null;
+  "expectedBilling": {
+  "source": "not_applicable" | "subscription_free_message" | "creator_budget" | "bonus_gems" | "real_gems";
+  "payer": "none" | "creator_budget" | "subscription_benefit" | "fan";
+  "fanChargeState": "free" | "paid";
+  "chargedVisibleGems": number;
+  "visibleGemHalfUnits"?: number | null;
+  "chargedValueCents": number;
+  "resolvedAt": string;
+  "expiresAt": string;
+  "policyVersionId": string | null;
+  "gemValueVersionId": string | null;
+  "creatorBudgetId": string | null;
+  "creatorBudgetVersion": number | null;
+  "commercialTermsId"?: string | null;
+  "commercialTermsVersion"?: number | null;
+  "commercialTermsMode"?: "creator_funded" | "fan_paid" | null;
+  "configuredFanPriceValueCents"?: number | null;
+  "chargedFanPriceValueCents"?: number | null;
+  "fanPriceHalfGemUnits"?: number | null;
+  "effectiveMinValueCents"?: number | null;
+  "effectiveMinHalfGemUnits"?: number | null;
+  "maxValueCents"?: number | null;
+  "maxHalfGemUnits"?: number | null;
+  "operationCostValueCents"?: number | null;
+  "operationCostPolicyVersionId"?: string | null;
+  "priceBoundsPolicyVersionId"?: string | null;
+  "centsPerGemSnapshot"?: number | null;
+  "bonusEligible"?: boolean | null;
+  "bonusAllowancePolicyVersionId"?: string | null;
+  "dependencyFingerprint"?: string | null;
+} | null;
+}>;
+} | {
+  "batchVersion": 1;
+  "batchId": string;
+  "reconcileActions": ReadonlyArray<{
+  "ordinal": number;
+  "actionId": string;
+}>;
+};
   "query": {
   "id": string;
   "messageId"?: string;
-  "targetWindow"?: string;
-  "limit"?: string;
+  "targetWindow"?: "unread-anchor";
   "cursor"?: string;
-  "pricingOnly"?: string;
+  "limit"?: string;
+  "pricingOnly"?: "1" | "true" | "0" | "false";
   "entityId"?: string;
 };
 }
@@ -498,10 +835,10 @@ export interface GetAccountSoulResponsesRequest {
   "query": {
   "id": string;
   "messageId"?: string;
-  "targetWindow"?: string;
-  "limit"?: string;
+  "targetWindow"?: "unread-anchor";
   "cursor"?: string;
-  "pricingOnly"?: string;
+  "limit"?: string;
+  "pricingOnly"?: "1" | "true" | "0" | "false";
   "entityId"?: string;
 };
 }
@@ -532,7 +869,7 @@ export interface ProductGeneratePricingRequest {
   "version": 2 | 3;
   "safetyClass"?: "sfw" | "nsfw";
   "outputOwner": {
-  "entityId": unknown;
+  "entityId": string | null;
 };
   "prompt": string;
   "controls": {
@@ -550,7 +887,7 @@ export interface ProductGeneratePricingRequest {
   "type": "post_image";
   "postId": string;
   "position": number;
-  "assetId"?: unknown;
+  "assetId"?: string | null;
 } | {
   "type": "post_video_frame";
   "postId": string;
@@ -818,8 +1155,11 @@ export interface accountSoulSettingsSchema {
   "enablePrivateAssetManagement": boolean;
   "enableSponsorshipRequests": boolean;
   "enableGemSpend": boolean;
+  "enableAutoInteraction"?: boolean;
+  "autoLikeReplies"?: "off" | "first_10" | "all";
+  "autoFollowBack"?: "off" | "every_follower";
 } | null;
-  "nsfwCreationMode": "never" | "only_in_messages" | "always" | null;
+  "nsfwCreationMode": "never" | "only_me" | "only_in_messages" | "always" | null;
   "likeness": {
   "consumerPolicy": "only_me" | "mutuals" | "everyone";
 };
@@ -828,6 +1168,7 @@ export interface accountSoulSettingsSchema {
   "planPriceId": string | null;
   "discountAudience": "all" | "referred" | "none" | null;
   "discountVersion": number | null;
+  "subscriberPostDiscountPercent": 0 | 10 | 25 | 50 | 80 | null;
 };
   "offerPrices": {
   "image": {
@@ -880,10 +1221,16 @@ export interface accountSoulSettingsSchema {
 } | null;
   "nativeProfileAvailable": boolean;
   "automationMutation": {
-  "fields": ReadonlyArray<"enableAutomatedResponsesOffers" | "enableAudioMessageGeneration" | "enableVisualOfferGeneration" | "enablePrivateAssetManagement" | "enableSponsorshipRequests">;
+  "fields": ReadonlyArray<"enableAutomatedResponsesOffers" | "enableAudioMessageGeneration" | "enableVisualOfferGeneration" | "enablePrivateAssetManagement" | "enableSponsorshipRequests" | "enableAutoInteraction" | "autoLikeReplies" | "autoFollowBack">;
   "nativeCas": false;
   "durableReplayJournal": false;
 };
+  "nsfwNude": {
+  "state": "empty" | "generating" | "ready" | "failed";
+  "requestedMode": "never" | "only_me" | "only_in_messages" | "always" | null;
+  "operationId": string | null;
+  "operationStartedAt": string | null;
+} | null;
 }
 
 export interface accountSoulAutomationInputSchema {
@@ -893,6 +1240,9 @@ export interface accountSoulAutomationInputSchema {
   "enableVisualOfferGeneration"?: boolean;
   "enablePrivateAssetManagement"?: boolean;
   "enableSponsorshipRequests"?: boolean;
+  "enableAutoInteraction"?: boolean;
+  "autoLikeReplies"?: "off" | "first_10" | "all";
+  "autoFollowBack"?: "off" | "every_follower";
 }
 
 export interface accountSoulAutomationReceiptSchema {
@@ -907,33 +1257,37 @@ export interface accountSoulAutomationReceiptSchema {
   "enablePrivateAssetManagement": boolean;
   "enableSponsorshipRequests": boolean;
   "enableGemSpend": boolean;
+  "enableAutoInteraction"?: boolean;
+  "autoLikeReplies"?: "off" | "first_10" | "all";
+  "autoFollowBack"?: "off" | "every_follower";
 };
 }
 
 export type CreatorMetricsWebSurface = "nsfw-disabled" | "nsfw-enabled";
 
 export interface ListAccountConversationsRequest {
+  "body"?: Record<string, unknown>;
   "query"?: {
   "id"?: string;
   "q"?: string;
   "cursor"?: string;
   "limit"?: string;
+  "view"?: "all" | "recent" | "unread";
 };
-  "body"?: Record<string, unknown>;
 }
 
 export interface GetAccountUnreadMessageCountRequest {
-  "query"?: Record<string, unknown>;
   "body"?: Record<string, unknown>;
+  "query"?: Record<string, unknown>;
 }
 
 export interface MarkAccountConversationReadRequest {
-  "query"?: Record<string, unknown>;
   "body": {
   "conversationId": string;
   "readThroughMessageId": string;
   "reason"?: string;
 };
+  "query"?: Record<string, unknown>;
 }
 
 export interface GetAccountCreatorPerformanceRequest {
@@ -969,8 +1323,18 @@ export interface GetAccountSoulSettingsRequest {
 }
 
 export interface UpdateAccountSoulAutomationPreferencesRequest {
+  "body": {
+  "entityId": string;
+  "enableAutomatedResponsesOffers"?: boolean;
+  "enableAudioMessageGeneration"?: boolean;
+  "enableVisualOfferGeneration"?: boolean;
+  "enablePrivateAssetManagement"?: boolean;
+  "enableSponsorshipRequests"?: boolean;
+  "enableAutoInteraction"?: boolean;
+  "autoLikeReplies"?: "off" | "first_10" | "all";
+  "autoFollowBack"?: "off" | "every_follower";
+};
   "query"?: Record<string, unknown>;
-  "body": accountSoulAutomationInputSchema;
 }
 
 export interface MessageSendBillingPreview {
@@ -1138,8 +1502,8 @@ export interface AccountSoulEconomicReadProjectionUnavailable {
 
 export interface UpdateAccountSoulGenerationPricesInput {
   "entityId": string;
-  "contentOfferImagePriceGems": number;
-  "contentOfferVideoPriceGems": number;
+  "contentOfferImagePriceGems"?: number;
+  "contentOfferVideoPriceGems"?: number;
 }
 
 export interface UpdateAccountSoulSubscriptionPriceInput {
@@ -1369,13 +1733,34 @@ export interface GetAccountPostRequest {
 }
 
 export interface UpdateAccountPostRequest {
-  "body"?: {
+  "body": {
   "caption"?: string;
-  "isDraft"?: boolean;
   "isPrivate"?: boolean;
   "privateAccessMode"?: "subscription" | "ppv" | "both";
   "ppvCostGems"?: number;
-  "action"?: "return_to_draft";
+  "mediaOrder"?: ReadonlyArray<string>;
+  "paidPreview"?: {
+  "kind": "none";
+} | {
+  "kind": "image";
+  "sourceAssetId": string;
+} | {
+  "kind": "video";
+  "sourceAssetId": string;
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "expectedAccessUpdatedAt"?: string;
+  "isDraft"?: boolean;
+  "expectedPreviewFingerprint"?: string;
+  "publishedAttachmentActionId"?: string;
+} | {
+  "action": "return_to_draft";
+  "actionId"?: string;
+} | {
+  "show_remix_parent": boolean;
+} | {
+  "remix_enabled": boolean;
 };
   "query": {
   "id": string;
@@ -1399,13 +1784,1708 @@ export interface GetAccountPostPublicationStatusRequest {
 }
 
 export interface PrepareAccountPostGenerationReferencesRequest {
-  "body"?: {
+  "body": {
   "version": 1;
-  "references": ReadonlyArray<Record<string, unknown>>;
-  "outputOwnerEntityId"?: string;
+  "references": ReadonlyArray<{
+  "id": string;
+  "captionLabel"?: string;
+  "source": {
+  "type": "post_image";
+  "postId": string;
+  "position": number;
+  "assetId"?: string | null;
+  "usage"?: "public_post_reference";
+} | {
+  "type": "post_video_frame";
+  "postId": string;
+  "position": number;
+  "assetId": string;
+  "usage"?: "public_post_reference";
+  "frameTimeSeconds": number;
+} | {
+  "type": "post_video";
+  "postId": string;
+  "position": number;
+  "assetId"?: string | null;
+  "usage"?: "public_post_reference";
+  "videoSelection": {
+  "kind": "window";
+  "startMillis": number;
+  "endMillis": number;
+};
+} | {
+  "type": "uploaded_asset";
+  "assetId": string;
+  "pendingUploadId": string;
+  "mediaType": "image" | "video";
+  "videoSelection"?: {
+  "kind": "frame";
+  "frameTimeSeconds": number;
+} | {
+  "kind": "window";
+  "startMillis": number;
+  "endMillis": number;
+};
+} | {
+  "type": "media_asset";
+  "assetId": string;
+  "videoSelection"?: {
+  "kind": "frame";
+  "frameTimeSeconds": number;
+} | {
+  "kind": "window";
+  "startMillis": number;
+  "endMillis": number;
+};
+};
+}>;
+  "outputOwnerEntityId"?: string | null;
   "receipt"?: Record<string, unknown>;
-  "mode"?: "read" | "prepare";
+  "mode"?: "read" | "prepare" | "retry_terminal_privacy";
   "retainedOriginalRequestId"?: string;
+  "retryIntent"?: {
+  "actionId": string;
+  "retryFingerprint": string;
+};
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface PrepareAccountMessageMediaRequest {
+  "body": {
+  "version": 1;
+  "draftId": string;
+  "bodyRevision": number;
+  "body": string;
+  "media": ReadonlyArray<{
+  "type": "image" | "video";
+  "assetId"?: string;
+  "muxAssetId"?: string | null;
+  "muxPlaybackId"?: string | null;
+  "cloudflareImageId"?: string | null;
+  "imageUrl"?: string | null;
+  "previewCloudflareImageId"?: string | null;
+  "previewImageUrl"?: string | null;
+  "duration"?: number | null;
+}>;
+  "recipientEntityId"?: string | null;
+  "receipt"?: {
+  "version": 1;
+  "stageId": string;
+  "bindingFingerprint": string;
+};
+};
+  "query": {
+  "id": string;
+};
+}
+
+export interface GetAccountMessageMediaPreparationRequest {
+  "body": {
+  "version": 1;
+  "draftId": string;
+  "bodyRevision": number;
+  "body": string;
+  "media": ReadonlyArray<{
+  "type": "image" | "video";
+  "assetId"?: string;
+  "muxAssetId"?: string | null;
+  "muxPlaybackId"?: string | null;
+  "cloudflareImageId"?: string | null;
+  "imageUrl"?: string | null;
+  "previewCloudflareImageId"?: string | null;
+  "previewImageUrl"?: string | null;
+  "duration"?: number | null;
+}>;
+  "recipientEntityId"?: string | null;
+  "receipt"?: {
+  "version": 1;
+  "stageId": string;
+  "bindingFingerprint": string;
+};
+};
+  "query": {
+  "id": string;
+};
+}
+
+export interface PrepareAccountMessageOfferRequest {
+  "body": {
+  "offerId": string;
+  "expectedQuote": {
+  "version": 1;
+  "variant": {
+  "id": string;
+  "variantVersionId": string;
+  "variantId": string;
+  "version": number;
+  "selector": {
+  "productContext": "message_offer";
+  "modality": "image" | "video";
+  "safetyClass": "sfw" | "nsfw";
+  "quality": "low" | "regular" | "high";
+  "webSurface"?: "nsfw-disabled" | "nsfw-enabled";
+};
+  "rates": {
+  "outputImageCents": number;
+  "outputVideoSecondCents": number;
+  "referenceImageCents": number;
+  "referenceVideoSecondCents": number;
+  "referenceAudioSecondCents": number;
+};
+  "admissionState": "available" | "unavailable";
+  "roundingPolicy": "nearest_natural_min_one" | "floor" | "ceil";
+  "bonusSpendPolicy": "real_only" | "bonus_first_then_bought";
+  "metadata": Record<string, unknown>;
+};
+  "variantId": string;
+  "variantVersionId": string;
+  "variantVersion": number;
+  "selector": {
+  "productContext": "message_offer";
+  "modality": "image" | "video";
+  "safetyClass": "sfw" | "nsfw";
+  "quality": "low" | "regular" | "high";
+  "webSurface"?: "nsfw-disabled" | "nsfw-enabled";
+};
+  "usage": {
+  "version": 1;
+  "outputImageCount": number;
+  "outputVideoSeconds": number;
+  "referenceImagePresentations": number;
+  "referenceVideoSeconds": number;
+  "referenceAudioSeconds": number;
+};
+  "rates": {
+  "outputImageCents": number;
+  "outputVideoSecondCents": number;
+  "referenceImageCents": number;
+  "referenceVideoSecondCents": number;
+  "referenceAudioSecondCents": number;
+};
+  "components": {
+  "outputImage": {
+  "key": "outputImage";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+  "outputVideo": {
+  "key": "outputVideo";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+  "referenceImage": {
+  "key": "referenceImage";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+  "referenceVideo": {
+  "key": "referenceVideo";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+  "referenceAudio": {
+  "key": "referenceAudio";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+};
+  "catalogValueCents": number;
+  "configuredValueCents": number;
+  "pricingInputFingerprint": string;
+  "postCatalogComponents": ReadonlyArray<{
+  "key": string;
+  "valueCents": number;
+}>;
+  "postCatalogValueCents": number;
+  "dependencyVersions": {
+  "generationPricingEpoch": number;
+  "generationDiscountAllocatorVersion"?: "2";
+};
+  "creatorPlanDiscount": {
+  "allocatorVersion"?: 2;
+  "accountId": string;
+  "benefitPeriodId": string | null;
+  "benefitVersionId": string;
+  "programRevision": number;
+  "discountBasisPoints": number;
+  "subsidyWholeGems": number;
+  "remainderBefore": number;
+  "remainderAfter": number;
+  "remainderRevision": number;
+} | null;
+  "undiscountedVisibleGems": number;
+  "undiscountedChargeValueCents": number;
+  "visibleGems": number;
+  "chargeValueCents": number;
+  "gemValueVersionId": string;
+  "gemValueVersion": number;
+  "centsPerGemSnapshot": number;
+  "roundingPolicy": {
+  "visible": "nearest_natural_min_one" | "floor" | "ceil";
+  "charge": "round_half_up" | "floor" | "ceil";
+};
+  "bonusSpendPolicy": "real_only" | "bonus_first_then_bought";
+};
+  "selection": {
+  "quality": "Low" | "Regular" | "High";
+  "durationSeconds"?: number;
+};
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface AcceptAccountMessageOfferRequest {
+  "body": {
+  "offerId": string;
+  "expectedCostGems"?: number;
+  "expectedQuote"?: {
+  "version": 1;
+  "variant": {
+  "id": string;
+  "variantVersionId": string;
+  "variantId": string;
+  "version": number;
+  "selector": {
+  "productContext": "message_offer";
+  "modality": "image" | "video";
+  "safetyClass": "sfw" | "nsfw";
+  "quality": "low" | "regular" | "high";
+  "webSurface"?: "nsfw-disabled" | "nsfw-enabled";
+};
+  "rates": {
+  "outputImageCents": number;
+  "outputVideoSecondCents": number;
+  "referenceImageCents": number;
+  "referenceVideoSecondCents": number;
+  "referenceAudioSecondCents": number;
+};
+  "admissionState": "available" | "unavailable";
+  "roundingPolicy": "nearest_natural_min_one" | "floor" | "ceil";
+  "bonusSpendPolicy": "real_only" | "bonus_first_then_bought";
+  "metadata": Record<string, unknown>;
+};
+  "variantId": string;
+  "variantVersionId": string;
+  "variantVersion": number;
+  "selector": {
+  "productContext": "message_offer";
+  "modality": "image" | "video";
+  "safetyClass": "sfw" | "nsfw";
+  "quality": "low" | "regular" | "high";
+  "webSurface"?: "nsfw-disabled" | "nsfw-enabled";
+};
+  "usage": {
+  "version": 1;
+  "outputImageCount": number;
+  "outputVideoSeconds": number;
+  "referenceImagePresentations": number;
+  "referenceVideoSeconds": number;
+  "referenceAudioSeconds": number;
+};
+  "rates": {
+  "outputImageCents": number;
+  "outputVideoSecondCents": number;
+  "referenceImageCents": number;
+  "referenceVideoSecondCents": number;
+  "referenceAudioSecondCents": number;
+};
+  "components": {
+  "outputImage": {
+  "key": "outputImage";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+  "outputVideo": {
+  "key": "outputVideo";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+  "referenceImage": {
+  "key": "referenceImage";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+  "referenceVideo": {
+  "key": "referenceVideo";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+  "referenceAudio": {
+  "key": "referenceAudio";
+  "quantity": number;
+  "rateCents": number;
+  "unitRateCents": number;
+  "valueCents": number;
+};
+};
+  "catalogValueCents": number;
+  "configuredValueCents": number;
+  "pricingInputFingerprint": string;
+  "postCatalogComponents": ReadonlyArray<{
+  "key": string;
+  "valueCents": number;
+}>;
+  "postCatalogValueCents": number;
+  "dependencyVersions": {
+  "generationPricingEpoch": number;
+  "generationDiscountAllocatorVersion"?: "2";
+};
+  "creatorPlanDiscount": {
+  "allocatorVersion"?: 2;
+  "accountId": string;
+  "benefitPeriodId": string | null;
+  "benefitVersionId": string;
+  "programRevision": number;
+  "discountBasisPoints": number;
+  "subsidyWholeGems": number;
+  "remainderBefore": number;
+  "remainderAfter": number;
+  "remainderRevision": number;
+} | null;
+  "undiscountedVisibleGems": number;
+  "undiscountedChargeValueCents": number;
+  "visibleGems": number;
+  "chargeValueCents": number;
+  "gemValueVersionId": string;
+  "gemValueVersion": number;
+  "centsPerGemSnapshot": number;
+  "roundingPolicy": {
+  "visible": "nearest_natural_min_one" | "floor" | "ceil";
+  "charge": "round_half_up" | "floor" | "ceil";
+};
+  "bonusSpendPolicy": "real_only" | "bonus_first_then_bought";
+} | {
+  "visibleGems": number;
+  "configuredValueCents": number;
+  "chargeValueCents": number;
+  "gemValueVersionId": string;
+  "centsPerGemSnapshot": number;
+  "visibleRoundingPolicy": string;
+  "chargeRoundingPolicy": string;
+  "dependencyVersions": Record<string, unknown>;
+  "quoteFingerprint": string;
+};
+  "selection"?: {
+  "quality": "Low" | "Regular" | "High";
+  "durationSeconds"?: number;
+};
+  "refinementPreparationId"?: string;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface ListAccountDmRequestsRequest {
+  "body"?: Record<string, unknown>;
+  "query"?: {
+  "entityId"?: string;
+  "limit"?: string;
+  "offset"?: string;
+};
+}
+
+export interface PromoteAccountDmRequestRequest {
+  "body": {
+  "destination": "draft" | "public";
+};
+  "query": {
+  "offerId": string;
+};
+}
+
+export interface GetAccountPostUploadReceiptRequest {
+  "body": {
+  "caption": string;
+  "mediaType": "image" | "video" | "mixed";
+  "entityId": string | null;
+  "mediaAttachments"?: ReadonlyArray<{
+  "sourcePostId": string;
+  "sourceAssetId"?: string;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "mediaType": "image";
+  "cloudflareImageId"?: string;
+  "imageUrl"?: string;
+  "pendingUploadId": string;
+  "rawDimensions"?: Record<string, unknown>;
+  "matteAnalysis"?: Record<string, unknown>;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "mediaType": "video";
+  "muxUploadId": string;
+  "muxAssetId"?: string;
+  "muxPlaybackId"?: string;
+  "duration"?: number | null;
+  "rawDimensions"?: Record<string, unknown>;
+  "matteAnalysis"?: Record<string, unknown>;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+}>;
+  "imageAttachments"?: ReadonlyArray<{
+  "mediaType"?: "image";
+  "cloudflareImageId"?: string;
+  "imageUrl"?: string;
+  "pendingUploadId": string;
+  "rawDimensions"?: Record<string, unknown>;
+  "matteAnalysis"?: Record<string, unknown>;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+}>;
+  "mediaFitMode"?: "pad" | "crop";
+  "muxUploadId"?: string;
+  "muxAssetId"?: string;
+  "muxPlaybackId"?: string;
+  "duration"?: number | null;
+  "rawDimensions"?: Record<string, unknown>;
+  "matteAnalysis"?: Record<string, unknown>;
+  "cloudflareImageId"?: string;
+  "imageUrl"?: string;
+  "pendingUploadId"?: string;
+  "isPrivate"?: boolean;
+  "privateAccessMode"?: "subscription" | "ppv" | "both";
+  "ppvCostGems"?: number;
+  "involvedSouls"?: string | ReadonlyArray<Record<string, unknown>>;
+  "userId"?: string;
+  "isDraft"?: boolean;
+  "publishAt"?: string;
+  "paidPreview"?: {
+  "kind": "image";
+} | {
+  "kind": "video";
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+};
+  "query": {
+  "uploadReceipt": "1";
+};
+}
+
+export interface EditAccountPublishedPostAttachmentsRequest {
+  "body"?: {
+  "actionId"?: string;
+  "selection"?: {
+  "expectedAccessUpdatedAt": string;
+  "items": ReadonlyArray<{
+  "kind": "retained";
+  "assetId": string;
+} | {
+  "kind": "draft" | "public-post";
+  "sourcePostId": string;
+  "sourceAssetId": string;
+} | {
+  "kind": "upload";
+  "mediaType": "image";
+  "pendingUploadId": string;
+  "mediaFitMode"?: "pad" | "crop";
+} | {
+  "kind": "upload";
+  "mediaType": "video";
+  "muxUploadId": string;
+  "mediaFitMode"?: "pad" | "crop";
+}>;
+};
+};
+  "query": {
+  "id": string;
+};
+}
+
+export interface ListAccountDraftPostsRequest {
+  "body": {
+  "scope": {
+  "kind": "account_profile" | "all_souls";
+} | {
+  "kind": "soul";
+  "soulId": string;
+};
+  "cursor"?: string | null;
+  "limit"?: number;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface GetAccountDraftPostRequest {
+  "body"?: Record<string, unknown>;
+  "query": {
+  "postId": string;
+  "scope"?: string;
+  "postNowActionId"?: string;
+};
+}
+
+export interface UpdateAccountDraftPostRequest {
+  "body": {
+  "action": "edit_media";
+  "draftMedia": {
+  "expectedAccessUpdatedAt": string;
+  "items": ReadonlyArray<{
+  "kind": "retained";
+  "assetId": string;
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "kind": "draft" | "public-post";
+  "sourcePostId": string;
+  "sourceAssetId": string;
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "kind": "upload";
+  "mediaType": "image";
+  "pendingUploadId": string;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "kind": "upload";
+  "mediaType": "video";
+  "muxUploadId": string;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+}>;
+};
+  "caption"?: string;
+  "postingAsEntityId"?: string | null;
+  "publication"?: {
+  "isPrivate": boolean;
+  "privateAccessMode": "subscription" | "ppv" | "both";
+  "ppvCostGems": number;
+  "paidPreview"?: {
+  "kind": "none";
+} | {
+  "kind": "image";
+  "sourceAssetId": string;
+} | {
+  "kind": "video";
+  "sourceAssetId": string;
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "stagedPreview"?: {
+  "kind": "image";
+} | {
+  "kind": "video";
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "priorPreviewSource"?: string;
+};
+} | {
+  "action": "edit_caption";
+  "caption": string;
+  "postingAsEntityId"?: string | null;
+  "mediaOrder"?: ReadonlyArray<string>;
+  "expectedAccessUpdatedAt"?: string;
+} | {
+  "action": "post";
+  "caption": string;
+  "isPrivate": boolean;
+  "privateAccessMode"?: "subscription" | "ppv" | "both";
+  "ppvCostGems": number;
+  "postingAsEntityId"?: string | null;
+  "mediaOrder"?: ReadonlyArray<string>;
+  "paidPreview"?: {
+  "kind": "none";
+} | {
+  "kind": "image";
+  "sourceAssetId": string;
+} | {
+  "kind": "video";
+  "sourceAssetId": string;
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "expectedAccessUpdatedAt"?: string;
+};
+  "query": {
+  "postId": string;
+};
+}
+
+export interface DeleteAccountDraftPostRequest {
+  "body"?: {
+  "action"?: "delete" | "schedule_when_sponsorship_ends";
+};
+  "query": {
+  "postId": string;
+};
+}
+
+export interface GetAccountDraftPostAttachmentReceiptRequest {
+  "body": {
+  "action": "edit_media";
+  "draftMedia": {
+  "expectedAccessUpdatedAt": string;
+  "items": ReadonlyArray<{
+  "kind": "retained";
+  "assetId": string;
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "kind": "draft" | "public-post";
+  "sourcePostId": string;
+  "sourceAssetId": string;
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "kind": "upload";
+  "mediaType": "image";
+  "pendingUploadId": string;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+} | {
+  "kind": "upload";
+  "mediaType": "video";
+  "muxUploadId": string;
+  "mediaFitMode"?: "pad" | "crop";
+  "transform"?: {
+  "kind": "trim";
+  "startSeconds": number;
+  "endSeconds": number;
+} | {
+  "kind": "video-segments";
+  "segments": ReadonlyArray<{
+  "startSeconds": number;
+  "endSeconds": number;
+  "source"?: {
+  "postId": string;
+  "assetId": string;
+};
+}>;
+} | {
+  "kind": "crop";
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+}>;
+};
+  "caption"?: string;
+  "postingAsEntityId"?: string | null;
+  "publication"?: {
+  "isPrivate": boolean;
+  "privateAccessMode": "subscription" | "ppv" | "both";
+  "ppvCostGems": number;
+  "paidPreview"?: {
+  "kind": "none";
+} | {
+  "kind": "image";
+  "sourceAssetId": string;
+} | {
+  "kind": "video";
+  "sourceAssetId": string;
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "stagedPreview"?: {
+  "kind": "image";
+} | {
+  "kind": "video";
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "priorPreviewSource"?: string;
+};
+};
+  "query": {
+  "postId": string;
+  "attachmentEditReceipt": "1";
+};
+}
+
+export interface ScheduleAccountDraftPostRequest {
+  "body": {
+  "action": "schedule" | "reschedule" | "cancel";
+  "expectedRevision": number;
+  "publishAt"?: string;
+  "caption"?: string;
+  "postingAsEntityId"?: string | null;
+  "isPrivate"?: boolean;
+  "privateAccessMode"?: "subscription" | "ppv" | "both";
+  "ppvCostGems"?: number;
+  "mediaOrder"?: ReadonlyArray<string>;
+  "paidPreview"?: {
+  "kind": "none";
+} | {
+  "kind": "image";
+  "sourceAssetId": string;
+} | {
+  "kind": "video";
+  "sourceAssetId": string;
+  "startMillis"?: number;
+  "durationMillis": number;
+};
+  "expectedAccessUpdatedAt"?: string;
+};
+  "query": {
+  "postId": string;
+};
+}
+
+export interface ListAccountPostAssemblyCandidatesRequest {
+  "body"?: Record<string, unknown>;
+  "query"?: {
+  "postedAsEntityId"?: string;
+  "query"?: string;
+  "cursor"?: string;
+  "mediaType"?: "image" | "video";
+  "paidBundle"?: "1";
+  "videoAttachmentTargetId"?: string;
+};
+}
+
+export interface ListAccountPostAttachmentCandidatesRequest {
+  "body"?: Record<string, unknown>;
+  "query": {
+  "postedAsEntityId": string;
+  "query"?: string;
+  "cursor"?: string;
+  "targetId": string;
+  "sourceKind"?: "draft" | "public-post";
+};
+}
+
+export interface ListAccountDraftPostCandidatesRequest {
+  "body"?: Record<string, unknown>;
+  "query"?: {
+  "postedAsEntityId"?: string;
+  "query"?: string;
+  "cursor"?: string;
+  "mediaType"?: "video";
+  "excludePostIds"?: string;
+};
+}
+
+export interface CreateAccountVideoCompositionRequest {
+  "body": {
+  "segments": ReadonlyArray<{
+  "sourcePostId": string;
+  "sourceAssetId"?: string;
+  "startSeconds": number;
+  "endSeconds": number;
+}>;
+  "caption"?: string;
+  "entityId"?: string | null;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface GetAccountVideoCompositionRequest {
+  "body"?: Record<string, unknown>;
+  "query": {
+  "operationId": string;
+};
+}
+
+export interface CreateAccountPostArtworkCropRequest {
+  "body": {
+  "actionId"?: string;
+  "postId": string;
+  "assetId": string;
+  "sourcePosition": number;
+  "destinationId"?: string;
+  "purpose": "avatar" | "challenge-banner" | "challenge-thumbnail" | "series-banner" | "series-thumbnail" | "line-banner";
+  "frame": {
+  "x": number;
+  "y": number;
+  "width": number;
+  "height": number;
+};
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface GetAccountCreatorUploadConsentRequest {
+  "body"?: Record<string, unknown>;
+  "query"?: Record<string, unknown>;
+}
+
+export interface AcceptAccountCreatorUploadConsentRequest {
+  "body": {
+  "accepted": true;
+  "policyVersion": string;
+  "creatorEntityId"?: string | null;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface ResolveAccountPostReferenceRequest {
+  "body": {
+  "url": string;
+  "outputOwner"?: {
+  "entityId"?: string | null;
+};
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface ListAccountSeriesRequest {
+  "query"?: {
+  "scope"?: "explore" | "liked" | "your";
+  "limit"?: string;
+  "cursor"?: string;
+  "query"?: string;
+  "sort"?: "latest" | "hottest";
+  "presentation"?: "discovery";
+};
+}
+
+export interface GetAccountSeriesRequest {
+  "query": {
+  "seriesId": string;
+  "presentation"?: "header";
+};
+}
+
+export interface CreateAccountSeriesRequest {
+  "body": {
+  "title": string;
+  "description": string;
+  "hashtag": string;
+  "expectedRevision"?: number;
+  "tagIds"?: ReadonlyArray<string>;
+  "webSurfaceVisibility"?: "com" | "red" | "both" | "none";
+};
+}
+
+export interface UpdateAccountSeriesRequest {
+  "query": {
+  "seriesId": string;
+};
+  "body": {
+  "title": string;
+  "description": string;
+  "hashtag": string;
+  "expectedRevision": number;
+  "tagIds"?: ReadonlyArray<string>;
+  "webSurfaceVisibility"?: "com" | "red" | "both" | "none";
+};
+}
+
+export interface DeleteAccountSeriesRequest {
+  "query": {
+  "seriesId": string;
+};
+  "body": {
+  "expectedRevision": number;
+};
+}
+
+export interface ListAccountSeriesPostsRequest {
+  "query": {
+  "seriesId": string;
+  "limit"?: string;
+  "cursor"?: string;
+  "sort"?: "hottest" | "newest" | "oldest";
+};
+}
+
+export interface ListAccountSeriesFanCreationsRequest {
+  "query": {
+  "seriesId": string;
+  "limit"?: string;
+  "cursor"?: string;
+  "canonEligibility"?: "true";
+};
+}
+
+export interface GetAccountSeriesCanonRequest {
+  "query": {
+  "seriesId": string;
+  "mode"?: "sequence" | "placement" | "drawer";
+  "seasonId"?: string;
+  "startPostId"?: string;
+  "initialSeasonId"?: string;
+  "cursor"?: string;
+  "limit"?: string;
+};
+}
+
+export interface PromoteAccountSeriesFanCreationRequest {
+  "query": {
+  "seriesId": string;
+};
+  "body": {
+  "intent"?: "add-episode";
+  "postId": string;
+  "seasonId": string;
+  "episodeNumber": number;
+  "expectedSeriesRevision": number;
+  "expectedSeasonRevision": number;
+  "moveConfirmation"?: string;
+};
+}
+
+export interface UpdateAccountSeriesArtworkRequest {
+  "query": {
+  "seriesId": string;
+};
+  "body": {
+  "coverAssetId"?: string | null;
+  "thumbnailAssetId"?: string | null;
+  "expectedRevision": number;
+};
+}
+
+export interface SetAccountSeriesPinRequest {
+  "query": {
+  "seriesId": string;
+};
+  "body": {
+  "pinned": boolean;
+};
+}
+
+export interface ListAccountLinesRequest {
+  "query"?: {
+  "ownerUserId"?: string;
+  "profileEntityId"?: string;
+  "entityId"?: string;
+  "seriesId"?: string;
+  "sort"?: "newest" | "oldest";
+  "direction"?: "ascending" | "descending";
+  "presentation"?: "cards" | "seasons";
+  "limit"?: string;
+  "cursor"?: string;
+};
+}
+
+export interface GetAccountLineRequest {
+  "query": {
+  "id": string;
+};
+}
+
+export interface CreateAccountLineRequest {
+  "body": {
+  "parentType"?: "profile" | "series";
+  "seriesId"?: string | null;
+  "entityId"?: string | null;
+  "profileEntityId"?: string | null;
+  "name": string;
+  "description"?: string;
+  "hashtag": string;
+  "postIds": ReadonlyArray<string>;
+  "movePostIds"?: ReadonlyArray<string>;
+  "bannerAssetId"?: string | null;
+  "expectedRevision"?: number;
+};
+}
+
+export interface UpdateAccountLineRequest {
+  "query": {
+  "id": string;
+};
+  "body": {
+  "parentType"?: "profile" | "series";
+  "seriesId"?: string | null;
+  "entityId"?: string | null;
+  "profileEntityId"?: string | null;
+  "name": string;
+  "description"?: string;
+  "hashtag": string;
+  "postIds": ReadonlyArray<string>;
+  "movePostIds"?: ReadonlyArray<string>;
+  "bannerAssetId"?: string | null;
+  "expectedRevision": number;
+};
+}
+
+export interface DeleteAccountLineRequest {
+  "query": {
+  "id": string;
+};
+  "body": {
+  "expectedRevision": number;
+};
+}
+
+export interface MoveAccountLineRequest {
+  "body": {
+  "profileEntityId": string | null;
+  "seriesId": string | null;
+  "lineId": string;
+  "anchorLineId": string;
+  "placement": "before" | "after";
+  "expectedRevision": string | null;
+};
+}
+
+export interface ListAccountLineCandidatesRequest {
+  "query"?: {
+  "profileEntityId"?: string;
+  "entityId"?: string;
+  "seriesId"?: string;
+  "limit"?: string;
+  "cursor"?: string;
+  "query"?: string;
+  "selectedOnly"?: "true";
+  "fanCreationsOnly"?: "true";
+  "postedAsEntityId"?: string;
+  "includeFanCreations"?: "true" | "false";
+  "selectedPostIds"?: string;
+};
+}
+
+export interface ListAccountChallengesRequest {
+  "query": {
+  "state": "open" | "closed";
+  "limit"?: string;
+  "cursor"?: string;
+};
+}
+
+export interface GetAccountChallengeRequest {
+  "query": {
+  "challengeId": string;
+  "creationFundingLimit"?: "1";
+};
+}
+
+export interface GetAccountChallengeCreationOptionsRequest {
+  "query": {
+  "ownerTimezone": string;
+  "creationFundingLimit"?: "1";
+};
+}
+
+export interface ListAccountChallengeSourceCandidatesRequest {
+  "query"?: {
+  "query"?: string;
+  "limit"?: string;
+  "cursor"?: string;
+  "postedAsEntityId"?: string;
+};
+}
+
+export interface CreateAccountChallengeRequest {
+  "body": {
+  "discoveryTagIds"?: ReadonlyArray<string>;
+  "webSurfaceVisibility"?: "origin" | "none";
+  "bannerMediaAssetId"?: string | null;
+  "thumbnailMediaAssetId"?: string | null;
+  "name": string;
+  "hashtag": string;
+  "description": string;
+  "ownerTimezone": string;
+  "fundedCreationsPerAccount": number;
+  "maxCreationFundingGems"?: number | null;
+  "maxCreationFundingLimit"?: {
+  "visibleGemHalfUnits": number;
+  "gemValueVersionId": string;
+} | null;
+  "everyRemixQualifies"?: boolean;
+  "sources": ReadonlyArray<{
+  "postId": string;
+}>;
+  "creationBudgetGems": number;
+  "expirationDate": string;
+  "rewardCapabilities": {
+  "like": {
+  "enabled": boolean;
+  "term": {
+  "displayedGems": number;
+  "threshold": number;
+};
+  "budgetGems": number;
+};
+  "prize": {
+  "enabled": true;
+  "placementCount"?: number;
+  "places": ReadonlyArray<{
+  "place": number;
+  "displayedGems": number;
+  "creatorPrize"?: string | null;
+}>;
+};
+};
+  "generationPreference"?: {
+  "instruction": string;
+  "productAssetId": string | null;
+  "referenceAdmissionId"?: string | null;
+};
+  "rulesAcceptance": {
+  "affirmative": true;
+  "rulesRevision": number;
+  "policyRevision": string;
+  "rulesHref": string;
+};
+};
+}
+
+export interface UpdateAccountChallengeRequest {
+  "query": {
+  "challengeId": string;
+};
+  "body": {
+  "operation": "save_configuration";
+  "expectedRevision": string;
+  "patch": {
+  "everyRemixQualifies"?: boolean;
+  "maxCreationFundingGems"?: number | null;
+  "maxCreationFundingLimit"?: {
+  "visibleGemHalfUnits": number;
+  "gemValueVersionId": string;
+} | null;
+  "metadata"?: {
+  "discoveryTagIds"?: ReadonlyArray<string>;
+  "webSurfaceVisibility"?: "origin" | "none";
+  "bannerMediaAssetId"?: string | null;
+  "thumbnailMediaAssetId"?: string | null;
+  "name"?: string;
+  "hashtag"?: string;
+  "description"?: string;
+  "fundedCreationsPerAccount"?: number;
+  "ownerTimezone"?: string | null;
+  "expirationDate"?: string | null;
+};
+  "sources"?: ReadonlyArray<{
+  "postId": string;
+}>;
+  "preference"?: {
+  "instruction": string;
+  "productAssetId": string | null;
+  "referenceAdmissionId"?: string | null;
+};
+  "rewardCapabilities"?: {
+  "like"?: {
+  "enabled": boolean;
+  "term": {
+  "displayedGems"?: number;
+  "amountAuthored"?: boolean;
+  "threshold": number;
+};
+};
+  "prize"?: {
+  "enabled": true;
+  "placementCount"?: number;
+  "places": ReadonlyArray<{
+  "place": number;
+  "displayedGems": number;
+  "creatorPrize"?: string | null;
+  "amountAuthored"?: true;
+}>;
+  "expirationDate": string | null;
+};
+};
+};
+};
+}
+
+export interface ManageAccountChallengeLifecycleRequest {
+  "query": {
+  "challengeId": string;
+};
+  "body": {
+  "operation": "close";
+  "expectedRevision": string;
+  "reason"?: "owner_closed";
+} | {
+  "operation": "exclude";
+  "expectedRevision": string;
+  "scope": "creation";
+  "targetCreationId": string;
+  "expectedCreationEligibilityRevision": string;
+  "reasonCode": "owner_removed_creation";
+  "reason": string;
+} | {
+  "operation": "exclude";
+  "expectedRevision": string;
+  "scope": "account";
+  "targetAccountId": string;
+  "expectedParticipantStateRevision": string;
+  "reasonCode": "owner_blocked_account";
+  "reason": string;
+};
+}
+
+export interface QuoteAccountChallengeFundingRequest {
+  "query": {
+  "challengeId": string;
+};
+  "body": {
+  "expectedRevision": string;
+  "poolKind": "creation" | "reward";
+  "operation": "load" | "withdraw";
+  "displayedGems": number;
+} | {
+  "expectedRevision": string;
+  "poolKind": "creation" | "reward";
+  "operation": "withdraw";
+  "withdrawAll": true;
+} | {
+  "expectedRevision": string;
+  "poolKind": "prize_place";
+  "operation": "increase";
+  "placeUpdates": ReadonlyArray<{
+  "place": number;
+  "newDisplayedGems": number;
+  "amountAuthored"?: true;
+}>;
+};
+}
+
+export interface FundAccountChallengeRequest {
+  "query": {
+  "challengeId": string;
+};
+  "body": {
+  "operation": "load_creation" | "load_like_reward";
+  "expectedRevision": string;
+  "displayedGems": number;
+  "quoteId": string;
+  "quoteFingerprint": string;
+} | {
+  "operation": "withdraw_creation" | "withdraw_like_reward";
+  "expectedRevision": string;
+  "displayedGems": number;
+  "quoteId": string;
+  "quoteFingerprint": string;
+} | {
+  "operation": "increase_prize_places";
+  "expectedRevision": string;
+  "placeUpdates": ReadonlyArray<{
+  "place": number;
+  "newDisplayedGems": 0;
+  "newValueCents": 0;
+  "gemValueVersionId": null;
+  "centsPerGemSnapshot": null;
+  "deltaDisplayedGems": 0;
+  "deltaValueCents": 0;
+  "quoteId": null;
+  "quoteFingerprint": null;
+} | {
+  "place": number;
+  "newDisplayedGems": number;
+  "newValueCents": number;
+  "gemValueVersionId": string;
+  "centsPerGemSnapshot": number;
+  "deltaDisplayedGems": number;
+  "deltaValueCents": number;
+  "quoteId": string;
+  "quoteFingerprint": string;
+} | {
+  "place": number;
+  "newDisplayedGems": number;
+  "newValueCents": number;
+  "gemValueVersionId": string;
+  "centsPerGemSnapshot": number;
+  "deltaDisplayedGems": 0;
+  "deltaValueCents": 0;
+  "quoteId": null;
+  "quoteFingerprint": null;
+}>;
+};
+}
+
+export interface UpdateAccountChallengeCoverRequest {
+  "query": {
+  "challengeId": string;
+};
+  "body": {
+  "coverAssetId": string | null;
+  "expectedRevision": number;
+};
+}
+
+export interface SetAccountChallengePinRequest {
+  "query": {
+  "challengeId": string;
+};
+  "body": {
+  "pinned": boolean;
+};
+}
+
+export interface ListAccountChallengeOwnerSourceCandidatesRequest {
+  "query": {
+  "challengeId": string;
+  "query"?: string;
+  "limit"?: string;
+  "cursor"?: string;
+  "postedAsEntityId"?: string;
+};
+}
+
+export interface GetAccountChallengeRewardWithdrawalRequest {
+  "query": {
+  "challengeId": string;
+  "actionId": string;
+  "boundaryId"?: string;
+};
+}
+
+export interface GetAccountSoulGenerationQuoteRequest {
+  "body"?: Record<string, unknown>;
+  "query"?: {
+  "draftId"?: string;
+};
+}
+
+export interface GetAccountSoulActionRequest {
+  "body"?: Record<string, unknown>;
+  "query": {
+  "actionId": string;
+  "action": "looks_initial" | "looks_regeneration" | "voice";
+  "draftId"?: string;
+};
+}
+
+export interface UpdateAccountSoulDraftPurposeRequest {
+  "body": {
+  "draftId": string;
+  "expectedRevision": number;
+  "expectedDetailsRevision": number;
+  "purposeIds": ReadonlyArray<"talk" | "stories" | "learn" | "bond" | "self" | "pleasure">;
+  "purposeDetail"?: string | null;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface UpdateAccountSoulPurposeRequest {
+  "body": {
+  "entityId": string;
+  "expectedPurposeRevision": number;
+  "purposeIds": ReadonlyArray<"talk" | "stories" | "learn" | "bond" | "self" | "pleasure">;
+  "purposeDetail"?: string | null;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface ResolveAccountSoulPublicationWelcomeRequest {
+  "body": {
+  "entityId": string;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface UpdateAccountSoulSpokenLanguagesRequest {
+  "body": {
+  "entityId": string;
+  "spokenLanguages": ReadonlyArray<"english" | "chinese" | "spanish" | "french" | "german" | "italian" | "portuguese" | "russian" | "polish" | "arabic" | "turkish" | "persian" | "japanese" | "korean" | "hungarian" | "czech" | "danish" | "swedish" | "greek">;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface CreateAccountSoulAvatarUploadRequest {
+  "body"?: {
+  "surface"?: "avatar";
+  "mediaType"?: "image";
+  "operation"?: "create";
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface FinalizeAccountSoulAvatarUploadRequest {
+  "body": {
+  "surface"?: "avatar";
+  "mediaType"?: "image";
+  "operation"?: "finalize";
+  "imageId": string;
+  "pendingId": string;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface UpdateAccountSoulAvatarRequest {
+  "body": {
+  "entityId": string;
+  "imageUrl": string;
+  "pendingUploadId": string;
+  "assetId": string;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface GetAccountSoulAvatarAdmissionRequest {
+  "body"?: Record<string, unknown>;
+  "query": {
+  "entityId": string;
+  "packageId": string;
+};
+}
+
+export interface GetAccountSoulLookPreviewRequest {
+  "body"?: Record<string, unknown>;
+  "query": {
+  "draftId": string;
+  "assetId": string;
+  "epoch"?: string;
+  "variant"?: "blurred";
+  "mode"?: "legacy_composite_compat_v1";
+};
+}
+
+export interface UpdateAccountSoulSubscriberPostDiscountRequest {
+  "body": {
+  "entityId": string;
+  "subscriberPostDiscountPercent": 0 | 10 | 25 | 50 | 80;
+};
+  "query"?: Record<string, unknown>;
+}
+
+export interface UpdateAccountSoulNsfwCreationModeRequest {
+  "body": {
+  "entityId": string;
+  "nsfwCreationMode": "never" | "only_me" | "only_in_messages" | "always";
 };
   "query"?: Record<string, unknown>;
 }

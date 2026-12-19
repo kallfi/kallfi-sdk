@@ -42,7 +42,7 @@ The original typed Soul resources remain available. Operation responses now use
 `operation.root.status`, because the canonical operation is a shared/surface union.
 
 `call(operation_id, body=..., path_params=..., query=..., idempotency_key=...)`
-accepts all 63 operation IDs in the bundled canonical OpenAPI snapshot. It returns
+accepts all operation IDs in the bundled canonical OpenAPI snapshot. It returns
 `APIResponse` containing status, parsed JSON data, request ID, Retry-After,
 Location and Content-Type. Responses are bounded to 8 MiB by default; configure
 `max_response_bytes` per call. HTTP errors raise `KallfiAPIError`; malformed JSON,
@@ -63,6 +63,13 @@ its base URL must match the selected surface; it must not preconfigure workspace
 headers. SDK authentication and workspace headers are attached per request;
 constructing clients does not mutate the shared HTTP client headers.
 
+The previously accepted `acr.kallfi.com` and `acr.kallfi.red` origins resolve to
+the corresponding live Account and Enterprise hosts according to command scope.
+For `getAccountSoulLookPreview`, sync and async `call()` return raw WebP `bytes`
+in `APIResponse.data` with `content_type` set to `image/webp`. The rendition is
+bounded to 1 MiB and 1024 pixels per dimension. Access remains server-enforced;
+JSON error responses retain `KallfiAPIError` semantics.
+
 `workspace_id` is a fixed UUID selector sent as `X-Kallfi-Workspace-ID`.
 Omit it for Personal. It is untrusted input, never an authorization grant.
 Every explicit workspace read or mutation first makes a fresh, unauthenticated
@@ -82,7 +89,7 @@ URLs are not fetched automatically and API authorization is never forwarded.
 
 ## Contract and publication
 
-`openapi/openapi.v1.json` is the backend-owned 63-operation shared snapshot.
+`openapi/openapi.v1.json` is the backend-owned shared snapshot.
 Its SHA256 is recorded in `src/kallfi/operations.json`; tests detect snapshot or
 operation drift. `scripts/generate-models.sh` generates Pydantic models from it;
 `scripts/check-models.sh` checks deterministic output.

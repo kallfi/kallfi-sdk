@@ -19,6 +19,9 @@ function typeOf(schema) {
   if (schema.$ref) return refName(schema.$ref);
   if (schema.const !== undefined) return quote(schema.const);
   if (schema.enum) return schema.enum.map(quote).join(" | ");
+  if (Array.isArray(schema.type)) {
+    return schema.type.map(type => typeOf({ ...schema, type })).join(" | ");
+  }
   if (schema.type === "array") return `ReadonlyArray<${typeOf(schema.items)}>`;
   if (schema.type === "integer" || schema.type === "number") return "number";
   if (schema.type === "boolean") return "boolean";
@@ -73,13 +76,15 @@ function dereference(value) {
   if (!value?.$ref) return value;
   if (!value.$ref.startsWith("#/"))
     throw new Error("External OpenAPI references are not supported");
-  return value.$ref
+  const target = value.$ref
     .slice(2)
     .split("/")
     .reduce(
       (node, key) => node?.[key.replace(/~1/g, "/").replace(/~0/g, "~")],
       contract,
     );
+  if (!target) throw new Error(`Unknown OpenAPI reference: ${value.$ref}`);
+  return target;
 }
 const operations = {};
 const pythonOperations = [];
@@ -112,24 +117,41 @@ for (const [path, item] of Object.entries(contract.paths ?? {})) {
     const scope = operation["x-kallfi-command-scope"];
     if (scope !== "workspace" && scope !== "account")
       throw new Error("Operation scope is required");
+    const transportRead = ["get", "head"].includes(method);
+    const readOnly = operation["x-kallfi-read-only"] ?? transportRead;
+    if (typeof readOnly !== "boolean")
+      throw new Error(`Invalid read-only annotation: ${operation.operationId}`);
+    const idempotencyRequired = values.some(
+      (parameter) =>
+        parameter.in === "header" &&
+        parameter.name?.toLowerCase() === "idempotency-key" &&
+        parameter.required === true,
+    );
+    if (idempotencyRequired === transportRead)
+      throw new Error(`Invalid transport idempotency contract: ${operation.operationId}`);
+    const responseKind = operation["x-kallfi-response-kind"] ?? "json";
+    if (responseKind !== "json" && (
+      responseKind !== "image" || operation.operationId !== "getAccountSoulLookPreview" ||
+      scope !== "account" || !readOnly ||
+      !operation.responses?.["200"]?.content?.["image/webp"]
+    )) throw new Error(`Unsupported response kind: ${operation.operationId}`);
     pythonOperations.push({
       operationId: operation.operationId,
       method: method.toUpperCase(),
       path,
       scope,
-      idempotencyRequired: declaredParameters.some(
-        (parameter) =>
-          parameter.in === "header" &&
-          parameter.name?.toLowerCase() === "idempotency-key" &&
-          parameter.required === true,
-      ),
-      parameters: declaredParameters,
-      requestBody: operation.requestBody ?? null,
+      readOnly,
+      responseKind,
+      idempotencyRequired,
+      parameters: values,
+      requestBody: body ?? null,
     });
     operations[operation.operationId] = {
       method: method.toUpperCase(),
       path,
       scope,
+      readOnly,
+      responseKind,
       pathParameters: values
         .filter((value) => value.in === "path")
         .map((value) => ({ name: value.name, required: !!value.required })),
@@ -142,11 +164,11 @@ for (const [path, item] of Object.entries(contract.paths ?? {})) {
         })),
       bodyAllowed: !!body,
       bodyRequired: !!body?.required,
-      idempotencyRequired: !["get", "head"].includes(method),
+      idempotencyRequired,
     };
   }
 }
-const operationsOutput = `// GENERATED FILE. Do not edit; run npm run generate.\n// OpenAPI snapshot SHA-256: ${contractHash}\nexport const KALLFI_OPERATIONS = ${JSON.stringify(operations, null, 2)} as const;\nexport type KallfiOperationId = keyof typeof KALLFI_OPERATIONS;\n`;
+const operationsOutput = `// GENERATED FILE. Do not edit; run npm run generate.\n// OpenAPI snapshot SHA-256: ${contractHash}\nexport const KALLFI_OPENAPI_SHA256 = ${quote(contractHash)};\nexport const KALLFI_OPERATIONS = ${JSON.stringify(operations, null, 2)} as const;\nexport type KallfiOperationId = keyof typeof KALLFI_OPERATIONS;\n`;
 const outputs = [
   [outputPath, generated],
   [join(root, "src", "operations.ts"), operationsOutput],

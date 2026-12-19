@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -15,6 +16,9 @@ from kallfi import (
 )
 from kallfi.client import _WORKSPACE_CAPABILITY
 
+_PREVIEW = base64.b64decode(
+    "UklGRjIAAABXRUJQVlA4ICYAAACQAQCdASoCAAIAAgA0JZgCdLoAA5gA/vdZL+rsT4UIJ9fAFPEgAA=="
+)
 
 def test_contract_drift():
     root = Path(__file__).parents[1]
@@ -29,7 +33,17 @@ def test_contract_drift():
         if isinstance(o, dict) and "operationId" in o
     }
     assert actual == {(o["operationId"], o["method"], o["path"]) for o in manifest["operations"]}
-    assert len(actual) == 63
+    assert sum(o["scope"] == "workspace" for o in manifest["operations"]) == 7
+    operations_by_id = {operation["operationId"]: operation for operation in manifest["operations"]}
+    for path, path_item in spec["paths"].items():
+        for method, operation in path_item.items():
+            if not isinstance(operation, dict) or "operationId" not in operation:
+                continue
+            manifest_operation = operations_by_id[operation["operationId"]]
+            assert manifest_operation["scope"] == operation["x-kallfi-command-scope"], path
+            assert manifest_operation["readOnly"] == operation.get(
+                "x-kallfi-read-only", method in {"get", "head"}
+            )
 
 
 def test_surface_workspace_and_account_rejection():
@@ -138,6 +152,8 @@ def test_every_operation_uses_canonical_route_and_single_request(operation):
 
     def handler(request):
         seen.append(request)
+        if operation["responseKind"] == "image":
+            return httpx.Response(200, content=_PREVIEW, headers={"content-type": "image/webp"})
         return httpx.Response(200, json={"ok": True})
 
     with httpx.Client(
@@ -151,7 +167,7 @@ def test_every_operation_uses_canonical_route_and_single_request(operation):
             body={} if operation["requestBody"] else None,
             idempotency_key="one-intent",
         )
-    assert result.data == {"ok": True}
+    assert result.data == (_PREVIEW if operation["responseKind"] == "image" else {"ok": True})
     assert len(seen) == 1
     assert seen[0].method == operation["method"]
     expected = operation["path"]
@@ -383,3 +399,132 @@ def test_sync_discovery_consumes_operation_timeout_budget():
         with pytest.raises(KallfiTimeoutError):
             sdk.call("createSoul", body={}, idempotency_key="one")
         assert len(seen) == 1
+
+
+def test_legacy_acr_alias_and_default_use_same_surface_live_scope_origins():
+    for domain, surface in (("com", "nsfw-disabled"), ("red", "nsfw-enabled")):
+        for legacy in (False, True):
+            seen = []
+            base = f"https://acr.kallfi.{domain}" if legacy else f"https://api.kallfi.{domain}"
+
+            def handler(request):
+                seen.append(str(request.url))
+                return httpx.Response(503, json={"error": {"code": "fixture_failure"}})
+
+            with httpx.Client(base_url=base, transport=httpx.MockTransport(handler)) as client:
+                sdk = Kallfi(
+                    api_key="fixture-no-network", surface=surface,
+                    base_url=base if legacy else None, http_client=client,
+                )
+                with pytest.raises(KallfiAPIError, match="503"):
+                    sdk.call("getAccountCreatorPlan", body={}, idempotency_key="fixture")
+                with pytest.raises(KallfiAPIError, match="503"):
+                    sdk.call("getSoul", path_params={"soul_id": "soul_fixture"})
+            assert seen == [
+                f"https://kallfi.{domain}/api/v1/account/actions/getAccountCreatorPlan",
+                f"https://api.kallfi.{domain}/v1/souls/soul_fixture",
+            ]
+        workspace_id = "00000000-0000-4000-8000-000000000001"
+        legacy_origin = f"https://acr.kallfi.{domain}"
+        team_calls = []
+
+        def team_handler(request):
+            team_calls.append(str(request.url))
+            if request.url.path == "/v1/capabilities":
+                assert "authorization" not in request.headers
+                assert "x-kallfi-workspace-id" not in request.headers
+                return httpx.Response(200, json=_WORKSPACE_CAPABILITY)
+            assert request.headers["x-kallfi-workspace-id"] == workspace_id
+            return httpx.Response(200, json={"ok": True})
+
+        with httpx.Client(
+            base_url=legacy_origin, transport=httpx.MockTransport(team_handler)
+        ) as client:
+            sdk = Kallfi(
+                api_key="fixture", base_url=legacy_origin, surface=surface,
+                workspace_id=workspace_id, http_client=client,
+            )
+            sdk.call("getSoul", path_params={"soul_id": "soul_fixture"})
+
+        async def verify_team():
+            async with httpx.AsyncClient(
+                base_url=legacy_origin, transport=httpx.MockTransport(team_handler)
+            ) as client:
+                sdk = AsyncKallfi(
+                    api_key="fixture", base_url=legacy_origin, surface=surface,
+                    workspace_id=workspace_id, http_client=client,
+                )
+                await sdk.call("getSoul", path_params={"soul_id": "soul_fixture"})
+
+        asyncio.run(verify_team())
+        assert team_calls == [
+            f"https://api.kallfi.{domain}/v1/capabilities",
+            f"https://api.kallfi.{domain}/v1/souls/soul_fixture",
+        ] * 2
+
+
+def test_exact_webp_preview_sync_and_async_respects_binary_bounds_and_json_errors():
+    image = _PREVIEW
+    oversized_frame = image[:26] + (1025).to_bytes(2, 'little') + image[28:]
+    fixtures = [
+        (200, "image/webp", image, None),
+        (200, "image/webp", base64.b64decode(
+            "UklGRlIAAABXRUJQVlA4WAoAAAAQAAAAAQAAAQAAQUxQSAUAAAAAZP//ZABWUDggJgAAAJABAJ0B"
+            "KgIAAgACADQlmAJ0ugADmAD+91kv6uxPhQgn18AU8SAA"
+        ), None),
+        (200, "image/webp", base64.b64decode(
+            "UklGRiAAAABXRUJQVlA4TBQAAAAvAUAAEA8wMkMxZCfbjEOsQET/Iw=="
+        ), None),
+        (200, "image/png", image, KallfiTransportError),
+        (200, "application/json", b"{}", KallfiTransportError),
+        (200, "image/webp", b"not-a-webp", KallfiTransportError),
+        (200, "image/webp", oversized_frame, KallfiTransportError),
+        (200, "image/webp", bytes(1_048_577), KallfiTransportError),
+        (403, "application/json", b'{"error":{"code":"forbidden"}}', KallfiAPIError),
+    ]
+    body = {"query": {"draftId": "fixture-draft", "assetId": "fixture-asset", "epoch": "1"}}
+    for status, mime, content, error_type in fixtures:
+        seen = []
+
+        def handler(request):
+            seen.append(str(request.url))
+            assert request.headers["accept"] == "image/webp, application/json"
+            return httpx.Response(status, content=content, headers={"content-type": mime})
+
+        with httpx.Client(
+            base_url="https://acr.kallfi.com", transport=httpx.MockTransport(handler)
+        ) as client:
+            sdk = Kallfi(api_key="fixture", base_url="https://acr.kallfi.com", http_client=client)
+            if error_type:
+                with pytest.raises(error_type) as caught:
+                    sdk.call("getAccountSoulLookPreview", body=body, idempotency_key="fixture")
+                if isinstance(caught.value, KallfiAPIError):
+                    assert caught.value.code == "forbidden"
+            else:
+                result = sdk.call("getAccountSoulLookPreview", body=body, idempotency_key="fixture")
+                assert result.data == content
+                assert result.content_type == "image/webp"
+
+        async def verify_async():
+            async with httpx.AsyncClient(
+                base_url="https://acr.kallfi.com", transport=httpx.MockTransport(handler)
+            ) as client:
+                sdk = AsyncKallfi(
+                    api_key="fixture", base_url="https://acr.kallfi.com", http_client=client
+                )
+                if error_type:
+                    with pytest.raises(error_type) as caught:
+                        await sdk.call(
+                            "getAccountSoulLookPreview", body=body, idempotency_key="fixture"
+                        )
+                    if isinstance(caught.value, KallfiAPIError):
+                        assert caught.value.code == "forbidden"
+                else:
+                    result = await sdk.call(
+                        "getAccountSoulLookPreview", body=body, idempotency_key="fixture"
+                    )
+                    assert result.data == content
+                    assert result.content_type == "image/webp"
+
+        asyncio.run(verify_async())
+        assert seen == ["https://kallfi.com/api/v1/account/actions/getAccountSoulLookPreview"] * 2
