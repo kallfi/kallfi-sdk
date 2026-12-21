@@ -1,6 +1,6 @@
 /* eslint-disable */
 // GENERATED FILE. Do not edit by hand; run `npm run generate`.
-// OpenAPI snapshot SHA-256: 037e64f1d2c9f2c3bdddc42487b6154a50a3a65ecbe60c92203cdcce7b52c652
+// OpenAPI snapshot SHA-256: 0fbd368d110684498320a77931d05fa632cff991655b7473f91a837c93f9c485
 
 export interface ErrorResponse {
   "error": {
@@ -424,8 +424,12 @@ export interface ProductGenerateRequest {
   "durationSeconds": null;
 } | {
   "modality": "video";
-  "quality": "low" | "regular" | "high";
-  "durationSeconds": number;
+  "quality": "regular" | "high";
+  "durationSeconds": 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 45 | 60;
+} | {
+  "modality": "video";
+  "quality": "low";
+  "durationSeconds": 5 | 10 | 15;
 };
   "references": ReadonlyArray<{
   "id": string;
@@ -894,8 +898,12 @@ export interface ProductGeneratePricingRequest {
   "durationSeconds": null;
 } | {
   "modality": "video";
-  "quality": "low" | "regular" | "high";
-  "durationSeconds": number;
+  "quality": "regular" | "high";
+  "durationSeconds": 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 45 | 60;
+} | {
+  "modality": "video";
+  "quality": "low";
+  "durationSeconds": 5 | 10 | 15;
 };
   "references": ReadonlyArray<{
   "id": string;
@@ -3566,4 +3574,67 @@ export interface GetAccountPostAttachmentImageRequest {
   "position": string;
   "asset": string;
 };
+}
+
+export interface GetAccountGemWalletRequest {
+  "body"?: Record<string, unknown>;
+  "query"?: Record<string, unknown>;
+}
+
+export interface GetAccountGemWalletResponse {
+  "walletSurface": "nsfw-disabled" | "nsfw-enabled";
+  "balance": number;
+  "realGems": number;
+  "bonusGems": number;
+  "spendFrozen": boolean;
+}
+
+export interface GetAccountSoulAppearanceRequest {
+  "query": {
+  "entityId": string;
+};
+  "body"?: Record<string, unknown>;
+}
+
+export interface GetAccountSoulAppearanceResponse {
+  "entityId": string;
+  "appearance": {
+  "kind"?: string;
+  "age"?: string;
+  "gender"?: string;
+  "humanAnatomy"?: string;
+  "ethnicity"?: string;
+  "eyeColor"?: string;
+  "hairColor"?: string;
+  "nose"?: string;
+  "eyebrows"?: string;
+  "lips"?: string;
+  "jawline"?: string;
+  "bodyDefinition"?: string;
+  "bustSize"?: string;
+  "waistSize"?: string;
+  "bodyTone"?: string;
+  "height"?: string;
+  "handSize"?: string;
+  "humanShaped"?: string;
+  "creatureGender"?: string;
+  "creatureDescription"?: string;
+  "isAnimal"?: boolean;
+  "legacyAnimeStyle"?: boolean;
+} | null;
+}
+
+export interface GetAccountGenerationCapabilitiesRequest {
+  "body"?: Record<string, unknown>;
+  "query"?: Record<string, unknown>;
+}
+
+export interface GetAccountGenerationCapabilitiesResponse {
+  "webSurface": "nsfw-disabled" | "nsfw-enabled";
+  "imageQualities": ReadonlyArray<"low" | "regular" | "high">;
+  "video": ReadonlyArray<{
+  "quality": "low" | "regular" | "high";
+  "identityMode": "generic" | "identity";
+  "durationsSeconds": ReadonlyArray<number>;
+}>;
 }

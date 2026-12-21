@@ -44,10 +44,15 @@ export interface InsufficientGemsRecovery {
   readonly bonusSpendPolicy?: "real_only" | "bonus_first_then_bought";
 }
 
+export interface VideoDurationOptionsRecovery {
+  readonly durationOptionsSeconds: readonly number[];
+}
+
 export type KallfiRecovery =
   | MessageMediaPreflightRecovery
   | PricingReconfirmationRecovery
-  | InsufficientGemsRecovery;
+  | InsufficientGemsRecovery
+  | VideoDurationOptionsRecovery;
 
 export interface RecoveryRequestContext {
   operationId: string;
@@ -386,6 +391,22 @@ export function projectRecovery(
       ...(reason ? { reason } : {}),
       ...(nextFundingQuote !== undefined ? { nextFundingQuote } : {}),
     };
+  }
+  if (
+    status === 400 &&
+    code === "generate_video_duration_not_supported" &&
+    context &&
+    ["preparePostGeneration", "generatePost"].includes(context.operationId) &&
+    record(record(context.body)?.controls)?.modality === "video"
+  ) {
+    const options = root.durationOptionsSeconds;
+    if (
+      Array.isArray(options) &&
+      options.length <= 60 &&
+      options.every((duration) => safeInteger(duration) && duration <= 60) &&
+      new Set(options).size === options.length
+    )
+      return { durationOptionsSeconds: [...options] };
   }
   if ([400, 402, 409, 422].includes(status) && insufficientCodes.has(code)) {
     const requiredGems =

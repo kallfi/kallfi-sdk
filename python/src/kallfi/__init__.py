@@ -18,6 +18,7 @@ from .recovery import (
     MessageMediaPreflightReceipt,
     MessageMediaPreflightRecovery,
     PricingReconfirmationRecovery,
+    VideoDurationOptionsRecovery,
 )
 
 __all__ = [
@@ -36,5 +37,6 @@ __all__ = [
     "MessageMediaPreflightReceipt",
     "MessageMediaPreflightRecovery",
     "PricingReconfirmationRecovery",
+    "VideoDurationOptionsRecovery",
     "WorkspaceUnsupportedError",
 ]

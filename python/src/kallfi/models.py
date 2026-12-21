@@ -846,8 +846,14 @@ class ProductPostRequest(BaseModel):
         description="Canonical tagged-text Soul markup. Account identity and ownership remain server-resolved.",
     )
     userId: Optional[UUID] = None
-    isDraft: Optional[bool] = None
-    publishAt: Optional[AwareDatetime] = None
+    isDraft: Optional[bool] = Field(
+        None,
+        description="Set true to create a Draft. Omit publishAt to keep it unscheduled.",
+    )
+    publishAt: Optional[AwareDatetime] = Field(
+        None,
+        description="Optional future publication time for a Draft. Omit to keep the Draft unscheduled.",
+    )
     paidPreview: Optional[Union[PaidPreview, PaidPreview1]] = None
     transform: Optional[Union[Transform12, Transform13, Transform14]] = None
 
@@ -920,13 +926,70 @@ class Controls(BaseModel):
     durationSeconds: None
 
 
+class Quality1(Enum):
+    regular = "regular"
+    high = "high"
+
+
+class DurationSeconds(Enum):
+    integer_5 = 5
+    integer_6 = 6
+    integer_7 = 7
+    integer_8 = 8
+    integer_9 = 9
+    integer_10 = 10
+    integer_11 = 11
+    integer_12 = 12
+    integer_13 = 13
+    integer_14 = 14
+    integer_15 = 15
+    integer_16 = 16
+    integer_17 = 17
+    integer_18 = 18
+    integer_19 = 19
+    integer_20 = 20
+    integer_21 = 21
+    integer_22 = 22
+    integer_23 = 23
+    integer_24 = 24
+    integer_25 = 25
+    integer_26 = 26
+    integer_27 = 27
+    integer_28 = 28
+    integer_29 = 29
+    integer_30 = 30
+    integer_45 = 45
+    integer_60 = 60
+
+
 class Controls1(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
     modality: Literal["video"]
-    quality: Quality
-    durationSeconds: PositiveInt
+    quality: Quality1
+    durationSeconds: DurationSeconds = Field(
+        ...,
+        description="Regular and High accept exact whole seconds from 5 through 30. Eligible long-video requests may also use 45 or 60. Low retains its separate limited menu. Read getAccountGenerationCapabilities for the applicable subset.",
+    )
+
+
+class DurationSeconds1(Enum):
+    integer_5 = 5
+    integer_10 = 10
+    integer_15 = 15
+
+
+class Controls2(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    modality: Literal["video"]
+    quality: Literal["low"]
+    durationSeconds: DurationSeconds1 = Field(
+        ...,
+        description="Only where Low is available. Read the returned duration list first.",
+    )
 
 
 class Source5(BaseModel):
@@ -1018,7 +1081,7 @@ class ProductGenerateRequest(BaseModel):
     safetyClass: Optional[SafetyClass] = None
     outputOwner: OutputOwner
     prompt: str
-    controls: Union[Controls, Controls1]
+    controls: Union[Controls, Controls1, Controls2]
     references: list[Reference]
     upfrontPricingAuthorization: Optional[dict[str, Any]] = Field(
         None,
@@ -1844,22 +1907,85 @@ class GetAccountCreatorPlanRequest(BaseModel):
     query: Optional[Query7] = None
 
 
-class Controls2(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    modality: Literal["image"]
-    quality: Quality
-    durationSeconds: None
+class Quality2(Enum):
+    low = "low"
+    regular = "regular"
+    high = "high"
 
 
 class Controls3(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
+    modality: Literal["image"]
+    quality: Quality2
+    durationSeconds: None
+
+
+class Quality3(Enum):
+    regular = "regular"
+    high = "high"
+
+
+class DurationSeconds2(Enum):
+    integer_5 = 5
+    integer_6 = 6
+    integer_7 = 7
+    integer_8 = 8
+    integer_9 = 9
+    integer_10 = 10
+    integer_11 = 11
+    integer_12 = 12
+    integer_13 = 13
+    integer_14 = 14
+    integer_15 = 15
+    integer_16 = 16
+    integer_17 = 17
+    integer_18 = 18
+    integer_19 = 19
+    integer_20 = 20
+    integer_21 = 21
+    integer_22 = 22
+    integer_23 = 23
+    integer_24 = 24
+    integer_25 = 25
+    integer_26 = 26
+    integer_27 = 27
+    integer_28 = 28
+    integer_29 = 29
+    integer_30 = 30
+    integer_45 = 45
+    integer_60 = 60
+
+
+class Controls4(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     modality: Literal["video"]
-    quality: Quality
-    durationSeconds: PositiveInt
+    quality: Quality3
+    durationSeconds: DurationSeconds2 = Field(
+        ...,
+        description="Regular and High accept exact whole seconds from 5 through 30. Eligible long-video requests may also use 45 or 60. Low retains its separate limited menu. Read getAccountGenerationCapabilities for the applicable subset.",
+    )
+
+
+class DurationSeconds3(Enum):
+    integer_5 = 5
+    integer_10 = 10
+    integer_15 = 15
+
+
+class Controls5(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    modality: Literal["video"]
+    quality: Literal["low"]
+    durationSeconds: DurationSeconds3 = Field(
+        ...,
+        description="Only where Low is available. Read the returned duration list first.",
+    )
 
 
 class Source12(BaseModel):
@@ -1917,7 +2043,7 @@ class ProductGeneratePricingRequest(BaseModel):
     safetyClass: Optional[SafetyClass] = None
     outputOwner: OutputOwner
     prompt: str
-    controls: Union[Controls2, Controls3]
+    controls: Union[Controls3, Controls4, Controls5]
     references: list[Reference3]
     upfrontPricingAuthorization: Optional[dict[str, Any]] = Field(
         None,
@@ -3768,6 +3894,12 @@ class Modality(Enum):
     video = "video"
 
 
+class Quality4(Enum):
+    low = "low"
+    regular = "regular"
+    high = "high"
+
+
 class Selector(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -3775,7 +3907,7 @@ class Selector(BaseModel):
     productContext: Literal["message_offer"]
     modality: Modality
     safetyClass: SafetyClass
-    quality: Quality
+    quality: Quality4
     webSurface: Optional[WebSurface] = None
 
 
@@ -3824,7 +3956,7 @@ class Selector1(BaseModel):
     productContext: Literal["message_offer"]
     modality: Modality
     safetyClass: SafetyClass
-    quality: Quality
+    quality: Quality4
     webSurface: Optional[WebSurface] = None
 
 
@@ -3989,7 +4121,7 @@ class Quality6(Enum):
     High = "High"
 
 
-class DurationSeconds(Enum):
+class DurationSeconds4(Enum):
     integer_45 = 45
     integer_60 = 60
 
@@ -3999,7 +4131,7 @@ class Selection(BaseModel):
         extra="forbid",
     )
     quality: Quality6
-    durationSeconds: Optional[Union[conint(ge=2, le=30), DurationSeconds]] = Field(
+    durationSeconds: Optional[Union[conint(ge=2, le=30), DurationSeconds4]] = Field(
         None,
         description="Use a duration offered by the canonical generation option. Long choices are 45 or 60 seconds when entitled.",
     )
@@ -4148,7 +4280,7 @@ class Selection1(BaseModel):
         extra="forbid",
     )
     quality: Quality9
-    durationSeconds: Optional[Union[conint(ge=2, le=30), DurationSeconds]] = Field(
+    durationSeconds: Optional[Union[conint(ge=2, le=30), DurationSeconds4]] = Field(
         None,
         description="Use a duration offered by the canonical generation option. Long choices are 45 or 60 seconds when entitled.",
     )
@@ -7340,6 +7472,128 @@ class GetAccountPostAttachmentImageRequest(BaseModel):
     )
     body: Optional[dict[str, Any]] = None
     query: Query64
+
+
+class GetAccountGemWalletRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    body: Optional[dict[str, Any]] = None
+    query: Optional[dict[str, Any]] = None
+
+
+class WalletSurface(Enum):
+    nsfw_disabled = "nsfw-disabled"
+    nsfw_enabled = "nsfw-enabled"
+
+
+class GetAccountGemWalletResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    walletSurface: WalletSurface
+    balance: confloat(multiple_of=0.5)
+    realGems: confloat(multiple_of=0.5)
+    bonusGems: confloat(multiple_of=0.5)
+    spendFrozen: bool
+
+
+class Query65(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    entityId: UUID
+
+
+class GetAccountSoulAppearanceRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    query: Query65
+    body: Optional[dict[str, Any]] = None
+
+
+class Appearance(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Optional[str] = None
+    age: Optional[str] = None
+    gender: Optional[str] = None
+    humanAnatomy: Optional[str] = None
+    ethnicity: Optional[str] = None
+    eyeColor: Optional[str] = None
+    hairColor: Optional[str] = None
+    nose: Optional[str] = None
+    eyebrows: Optional[str] = None
+    lips: Optional[str] = None
+    jawline: Optional[str] = None
+    bodyDefinition: Optional[str] = None
+    bustSize: Optional[str] = None
+    waistSize: Optional[str] = None
+    bodyTone: Optional[str] = None
+    height: Optional[str] = None
+    handSize: Optional[str] = None
+    humanShaped: Optional[str] = None
+    creatureGender: Optional[str] = None
+    creatureDescription: Optional[str] = None
+    isAnimal: Optional[bool] = None
+    legacyAnimeStyle: Optional[bool] = None
+
+
+class GetAccountSoulAppearanceResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    entityId: UUID
+    appearance: Optional[Appearance] = None
+
+
+class GetAccountGenerationCapabilitiesRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    body: Optional[dict[str, Any]] = None
+    query: Optional[dict[str, Any]] = None
+
+
+class ImageQuality(Enum):
+    low = "low"
+    regular = "regular"
+    high = "high"
+
+
+class Quality10(Enum):
+    low = "low"
+    regular = "regular"
+    high = "high"
+
+
+class IdentityMode(Enum):
+    generic = "generic"
+    identity = "identity"
+
+
+class DurationsSecond(RootModel[conint(ge=1)]):
+    root: conint(ge=1)
+
+
+class VideoItem(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    quality: Quality10
+    identityMode: IdentityMode
+    durationsSeconds: list[DurationsSecond]
+
+
+class GetAccountGenerationCapabilitiesResponse(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    webSurface: WebSurface
+    imageQualities: list[ImageQuality]
+    video: list[VideoItem]
 
 
 class MediaLocator(RootModel[Union[DirectImageLocator, ExpiringMediaLocator]]):

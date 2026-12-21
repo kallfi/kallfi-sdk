@@ -1,6 +1,6 @@
 // GENERATED FILE. Do not edit; run npm run generate.
-// OpenAPI snapshot SHA-256: 037e64f1d2c9f2c3bdddc42487b6154a50a3a65ecbe60c92203cdcce7b52c652
-export const KALLFI_OPENAPI_SHA256 = "037e64f1d2c9f2c3bdddc42487b6154a50a3a65ecbe60c92203cdcce7b52c652";
+// OpenAPI snapshot SHA-256: 0fbd368d110684498320a77931d05fa632cff991655b7473f91a837c93f9c485
+export const KALLFI_OPENAPI_SHA256 = "0fbd368d110684498320a77931d05fa632cff991655b7473f91a837c93f9c485";
 export const KALLFI_OPERATIONS = {
   "createSoulSourceAsset": {
     "method": "POST",
@@ -1608,6 +1608,42 @@ export const KALLFI_OPERATIONS = {
     "scope": "account",
     "readOnly": true,
     "responseKind": "image",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyAllowed": true,
+    "bodyRequired": true,
+    "idempotencyRequired": true
+  },
+  "getAccountGemWallet": {
+    "method": "POST",
+    "path": "/v1/account/actions/getAccountGemWallet",
+    "scope": "account",
+    "readOnly": true,
+    "responseKind": "json",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyAllowed": true,
+    "bodyRequired": true,
+    "idempotencyRequired": true
+  },
+  "getAccountSoulAppearance": {
+    "method": "POST",
+    "path": "/v1/account/actions/getAccountSoulAppearance",
+    "scope": "account",
+    "readOnly": true,
+    "responseKind": "json",
+    "pathParameters": [],
+    "queryParameters": [],
+    "bodyAllowed": true,
+    "bodyRequired": true,
+    "idempotencyRequired": true
+  },
+  "getAccountGenerationCapabilities": {
+    "method": "POST",
+    "path": "/v1/account/actions/getAccountGenerationCapabilities",
+    "scope": "account",
+    "readOnly": true,
+    "responseKind": "json",
     "pathParameters": [],
     "queryParameters": [],
     "bodyAllowed": true,

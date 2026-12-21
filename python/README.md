@@ -181,3 +181,17 @@ SDK 0.3.7 exposes canonical HTTP 409 pending reference preparation through `Kall
 Use the current persistent Soul wizard operations for Looks and Voice, then submit final display name, public handle, selected languages and authored Lore together through `promoteAccountSoul`. Final name, handle and Lore have no separate draft-save operation. The language-selection operation retains the canonical Voice/revision contract. `updateAccountSoulDetails`, `reviewAccountSoul` and `prepareAccountSoulEditSeed` are removed from the canonical operation catalog. Published Soul Lore editing remains supported. This source catalog change is not a package release or hosted execution proof.
 
 The existing `npm run generate` owner also emits the Python operation manifest, so both clients retire the same command IDs from one canonical snapshot.
+
+### Wallet, Soul appearance, and video capabilities
+
+The Personal Account reads `getAccountGemWallet`, `getAccountSoulAppearance`,
+and `getAccountGenerationCapabilities` use `call()` (or its async equivalent)
+with a caller-owned UUID `idempotency_key`. Pass `body={}` for wallet and
+capabilities; appearance takes `body={"query": {"entityId": entity_id}}`.
+The selected surface and current Account ownership govern every result.
+
+Regular and High video allow exact whole seconds from 5 through 30, plus 45 or
+60 where eligible. Low retains 5, 10, and 15 seconds. Read current capabilities
+for the applicable subset. A canonical `generate_video_duration_not_supported`
+refusal may carry validated `durationOptionsSeconds` in `KallfiAPIError.recovery`;
+this is neither an entitlement nor a quote.

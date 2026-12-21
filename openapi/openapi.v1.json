@@ -622,8 +622,8 @@
         "tags": [
           "Product actions"
         ],
-        "summary": "Create or schedule an uploaded Post",
-        "description": "Use owned finalized upload receipts or eligible owned Post/Draft attachment sources; canonical safety, rights, consent, publication and payment terms apply. Read/display and explicitly accept current upload terms if required. Reuse the exact action UUID and body for receipt reads. A 202 is pending. Required capability: a_to_z.manage. The accepted Account, surface and workspace remain server-owned.",
+        "summary": "Create an uploaded Post or save a Draft",
+        "description": "Use owned finalized upload receipts or eligible owned Post/Draft attachment sources. Set isDraft to true without publishAt to save an unscheduled Draft, or supply publishAt to schedule publication. An unscheduled Draft remains outside public listings and must pass media safety before becoming ready in Drafts. Configure the paid preview in the separate Draft publication flow. Canonical safety, rights, consent and access terms apply. Read/display and explicitly accept current upload terms if required. Reuse the exact action UUID and body for receipt reads. A 202 is pending. Required capability: a_to_z.manage. The accepted Account, surface and workspace remain server-owned.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -779,7 +779,7 @@
           "Product actions"
         ],
         "summary": "preparePostGeneration",
-        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. The ordinary current price response provides retailConsentQuoteId and pricingActionId. Retain the exact selected controls and publication/reference choices and both returned UUIDs for the separate launch. A price response is not a debit or generation.",
+        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. The ordinary current price response provides retailConsentQuoteId and pricingActionId. Retain the exact selected controls and publication/reference choices and both returned UUIDs for the separate launch. A price response is not a debit or generation. Call getAccountGenerationCapabilities before choosing controls. Use the exact duration offered for the desired quality and identity mode. Unsupported duration values return generate_video_duration_not_supported. Never round a request or assume a provider range is a priced duration.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -856,7 +856,7 @@
           "Product actions"
         ],
         "summary": "generatePost",
-        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. Ordinary retail launch uses the exact retailConsentQuoteId and pricingActionId from preparePostGeneration and a distinct launch Idempotency-Key. Omit null legacy quote fields; eligible older upfront authorizations remain supported. Observe the actual request through getAccountOperation until terminal.",
+        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. Ordinary retail launch uses the exact retailConsentQuoteId and pricingActionId from preparePostGeneration and a distinct launch Idempotency-Key. Omit null legacy quote fields; eligible older upfront authorizations remain supported. Observe the actual request through getAccountOperation until terminal. Call getAccountGenerationCapabilities before choosing controls. Use the exact duration offered for the desired quality and identity mode. Unsupported duration values return generate_video_duration_not_supported. Never round a request or assume a provider range is a priced duration.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -11364,6 +11364,249 @@
         "x-kallfi-read-only": true,
         "x-kallfi-response-kind": "image"
       }
+    },
+    "/v1/account/actions/getAccountGemWallet": {
+      "post": {
+        "operationId": "getAccountGemWallet",
+        "tags": [
+          "Account product actions"
+        ],
+        "summary": "Read my Gem balance",
+        "description": "Read the signed-in Account’s visible Gem balance for this surface, including Real and Bonus Gems and the spending freeze flag. Values are in Gems, not cents or half units. No grant, reservation, debit or purchase. Requires operations.read. Account key, Personal workspace only. Omit the workspace selector. Use a fresh UUID Idempotency-Key for each read.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+          },
+          {
+            "name": "X-Kallfi-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAccountGemWalletRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical typed response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccountGemWalletResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Canonical input/revision/receipt or finite query validation failure."
+          },
+          "401": {
+            "description": "Credential/scope/grant/issuer/surface admission denied."
+          },
+          "403": {
+            "description": "Canonical product/safety/ownership admission denied."
+          },
+          "404": {
+            "description": "Canonical selected subject/entity/conversation not found."
+          },
+          "409": {
+            "description": "Canonical revision, pricing or idempotency conflict."
+          },
+          "429": {
+            "description": "Canonical rate/allowance limit."
+          },
+          "500": {
+            "description": "Canonical owner internal failure; no success or terminal output inferred."
+          },
+          "503": {
+            "description": "Canonical owner unavailable; no terminal success claimed."
+          }
+        },
+        "x-kallfi-command-scope": "account",
+        "x-kallfi-canonical-method": "GET",
+        "x-kallfi-read-only": true
+      }
+    },
+    "/v1/account/actions/getAccountSoulAppearance": {
+      "post": {
+        "operationId": "getAccountSoulAppearance",
+        "tags": [
+          "Account product actions"
+        ],
+        "summary": "Read a managed Soul’s appearance",
+        "description": "Pass query.entityId for an explicitly managed Soul. Returns saved appearance settings only, or null if absent. Fields vary by Soul type and historical settings. Does not provide private assets, identity documents, or edit a locked identity. Requires souls.read. Account key, Personal workspace only. Omit the workspace selector. Use a fresh UUID Idempotency-Key for each read.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+          },
+          {
+            "name": "X-Kallfi-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAccountSoulAppearanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical typed response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccountSoulAppearanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Canonical input/revision/receipt or finite query validation failure."
+          },
+          "401": {
+            "description": "Credential/scope/grant/issuer/surface admission denied."
+          },
+          "403": {
+            "description": "Canonical product/safety/ownership admission denied."
+          },
+          "404": {
+            "description": "Canonical selected subject/entity/conversation not found."
+          },
+          "409": {
+            "description": "Canonical revision, pricing or idempotency conflict."
+          },
+          "429": {
+            "description": "Canonical rate/allowance limit."
+          },
+          "500": {
+            "description": "Canonical owner internal failure; no success or terminal output inferred."
+          },
+          "503": {
+            "description": "Canonical owner unavailable; no terminal success claimed."
+          }
+        },
+        "x-kallfi-command-scope": "account",
+        "x-kallfi-canonical-method": "GET",
+        "x-kallfi-read-only": true
+      }
+    },
+    "/v1/account/actions/getAccountGenerationCapabilities": {
+      "post": {
+        "operationId": "getAccountGenerationCapabilities",
+        "tags": [
+          "Account product actions"
+        ],
+        "summary": "List image qualities and video durations",
+        "description": "Discover ordinary Post generation options for this Account and surface before quoting. Select an exact duration from the matching quality and identity mode. Empty options mean unavailable. The quote rechecks pricing and eligibility. Requires operations.read. Account key, Personal workspace only. Omit the workspace selector. Use a fresh UUID Idempotency-Key for each read.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Canonical action UUID; mutation retries reuse this key. Reads also require a UUID at the machine transport boundary."
+          },
+          {
+            "name": "X-Kallfi-Workspace-ID",
+            "in": "header",
+            "required": false,
+            "description": "Untrusted explicit workspace UUID. Omitted selects Personal. Workspace commands require current membership, role, surface and grant; explicit denied selection never falls back. Account-owned commands reject a nonpersonal selected workspace. One Account surface key spans currently authorized workspaces; selecting a workspace never issues another key.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAccountGenerationCapabilitiesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Canonical typed response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccountGenerationCapabilitiesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Canonical input/revision/receipt or finite query validation failure."
+          },
+          "401": {
+            "description": "Credential/scope/grant/issuer/surface admission denied."
+          },
+          "403": {
+            "description": "Canonical product/safety/ownership admission denied."
+          },
+          "404": {
+            "description": "Canonical selected subject/entity/conversation not found."
+          },
+          "409": {
+            "description": "Canonical revision, pricing or idempotency conflict."
+          },
+          "429": {
+            "description": "Canonical rate/allowance limit."
+          },
+          "500": {
+            "description": "Canonical owner internal failure; no success or terminal output inferred."
+          },
+          "503": {
+            "description": "Canonical owner unavailable; no terminal success claimed."
+          }
+        },
+        "x-kallfi-command-scope": "account",
+        "x-kallfi-canonical-method": "GET",
+        "x-kallfi-read-only": true
+      }
     }
   },
   "components": {
@@ -13473,11 +13716,13 @@
             "format": "uuid"
           },
           "isDraft": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Set true to create a Draft. Omit publishAt to keep it unscheduled."
           },
           "publishAt": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Optional future publication time for a Draft. Omit to keep the Draft unscheduled."
           },
           "paidPreview": {
             "oneOf": [
@@ -13784,14 +14029,69 @@
                   },
                   "quality": {
                     "enum": [
-                      "low",
                       "regular",
                       "high"
                     ]
                   },
                   "durationSeconds": {
                     "type": "integer",
-                    "exclusiveMinimum": 0
+                    "enum": [
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      45,
+                      60
+                    ],
+                    "description": "Regular and High accept exact whole seconds from 5 through 30. Eligible long-video requests may also use 45 or 60. Low retains its separate limited menu. Read getAccountGenerationCapabilities for the applicable subset."
+                  }
+                },
+                "required": [
+                  "modality",
+                  "quality",
+                  "durationSeconds"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "modality": {
+                    "const": "video"
+                  },
+                  "quality": {
+                    "const": "low"
+                  },
+                  "durationSeconds": {
+                    "type": "integer",
+                    "enum": [
+                      5,
+                      10,
+                      15
+                    ],
+                    "description": "Only where Low is available. Read the returned duration list first."
                   }
                 },
                 "required": [
@@ -16516,14 +16816,69 @@
                   },
                   "quality": {
                     "enum": [
-                      "low",
                       "regular",
                       "high"
                     ]
                   },
                   "durationSeconds": {
                     "type": "integer",
-                    "exclusiveMinimum": 0
+                    "enum": [
+                      5,
+                      6,
+                      7,
+                      8,
+                      9,
+                      10,
+                      11,
+                      12,
+                      13,
+                      14,
+                      15,
+                      16,
+                      17,
+                      18,
+                      19,
+                      20,
+                      21,
+                      22,
+                      23,
+                      24,
+                      25,
+                      26,
+                      27,
+                      28,
+                      29,
+                      30,
+                      45,
+                      60
+                    ],
+                    "description": "Regular and High accept exact whole seconds from 5 through 30. Eligible long-video requests may also use 45 or 60. Low retains its separate limited menu. Read getAccountGenerationCapabilities for the applicable subset."
+                  }
+                },
+                "required": [
+                  "modality",
+                  "quality",
+                  "durationSeconds"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "modality": {
+                    "const": "video"
+                  },
+                  "quality": {
+                    "const": "low"
+                  },
+                  "durationSeconds": {
+                    "type": "integer",
+                    "enum": [
+                      5,
+                      10,
+                      15
+                    ],
+                    "description": "Only where Low is available. Read the returned duration list first."
                   }
                 },
                 "required": [
@@ -31001,6 +31356,260 @@
         },
         "required": [
           "query"
+        ]
+      },
+      "GetAccountGemWalletRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          },
+          "query": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        }
+      },
+      "GetAccountGemWalletResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "walletSurface": {
+            "type": "string",
+            "enum": [
+              "nsfw-disabled",
+              "nsfw-enabled"
+            ]
+          },
+          "balance": {
+            "type": "number",
+            "multipleOf": 0.5
+          },
+          "realGems": {
+            "type": "number",
+            "multipleOf": 0.5
+          },
+          "bonusGems": {
+            "type": "number",
+            "multipleOf": 0.5
+          },
+          "spendFrozen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "walletSurface",
+          "balance",
+          "realGems",
+          "bonusGems",
+          "spendFrozen"
+        ]
+      },
+      "GetAccountSoulAppearanceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "entityId"
+            ],
+            "additionalProperties": false
+          },
+          "body": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "GetAccountSoulAppearanceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "appearance": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "age": {
+                    "type": "string"
+                  },
+                  "gender": {
+                    "type": "string"
+                  },
+                  "humanAnatomy": {
+                    "type": "string"
+                  },
+                  "ethnicity": {
+                    "type": "string"
+                  },
+                  "eyeColor": {
+                    "type": "string"
+                  },
+                  "hairColor": {
+                    "type": "string"
+                  },
+                  "nose": {
+                    "type": "string"
+                  },
+                  "eyebrows": {
+                    "type": "string"
+                  },
+                  "lips": {
+                    "type": "string"
+                  },
+                  "jawline": {
+                    "type": "string"
+                  },
+                  "bodyDefinition": {
+                    "type": "string"
+                  },
+                  "bustSize": {
+                    "type": "string"
+                  },
+                  "waistSize": {
+                    "type": "string"
+                  },
+                  "bodyTone": {
+                    "type": "string"
+                  },
+                  "height": {
+                    "type": "string"
+                  },
+                  "handSize": {
+                    "type": "string"
+                  },
+                  "humanShaped": {
+                    "type": "string"
+                  },
+                  "creatureGender": {
+                    "type": "string"
+                  },
+                  "creatureDescription": {
+                    "type": "string"
+                  },
+                  "isAnimal": {
+                    "type": "boolean"
+                  },
+                  "legacyAnimeStyle": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entityId",
+          "appearance"
+        ]
+      },
+      "GetAccountGenerationCapabilitiesRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          },
+          "query": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        }
+      },
+      "GetAccountGenerationCapabilitiesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "webSurface": {
+            "type": "string",
+            "enum": [
+              "nsfw-disabled",
+              "nsfw-enabled"
+            ]
+          },
+          "imageQualities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "low",
+                "regular",
+                "high"
+              ]
+            }
+          },
+          "video": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "quality": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "regular",
+                    "high"
+                  ]
+                },
+                "identityMode": {
+                  "type": "string",
+                  "enum": [
+                    "generic",
+                    "identity"
+                  ]
+                },
+                "durationsSeconds": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "quality",
+                "identityMode",
+                "durationsSeconds"
+              ]
+            }
+          }
+        },
+        "required": [
+          "webSurface",
+          "imageQualities",
+          "video"
         ]
       }
     }

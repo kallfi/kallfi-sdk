@@ -96,8 +96,15 @@ class InsufficientGemsRecovery(TypedDict, total=False):
     bonusSpendPolicy: Literal["real_only", "bonus_first_then_bought"]
 
 
+class VideoDurationOptionsRecovery(TypedDict):
+    durationOptionsSeconds: list[int]
+
+
 KallfiRecovery = Union[
-    MessageMediaPreflightRecovery, PricingReconfirmationRecovery, InsufficientGemsRecovery
+    MessageMediaPreflightRecovery,
+    PricingReconfirmationRecovery,
+    InsufficientGemsRecovery,
+    VideoDurationOptionsRecovery,
 ]
 
 
@@ -394,6 +401,21 @@ def project_recovery(
                 if quote is not None:
                     stale["nextFundingQuote"] = quote
         return stale
+    if (
+        status == 400
+        and code == "generate_video_duration_not_supported"
+        and context
+        and context["operationId"] in ("preparePostGeneration", "generatePost")
+        and _record(_record(context["body"]).get("controls")).get("modality") == "video"
+    ):
+        options = root.get("durationOptionsSeconds")
+        if (
+            isinstance(options, list)
+            and len(options) <= 60
+            and all(_safe_int(duration) and duration <= 60 for duration in options)
+            and len(set(options)) == len(options)
+        ):
+            return {"durationOptionsSeconds": list(options)}
     if status in (400, 402, 409, 422) and code in _INSUFFICIENT_CODES:
         insufficient: InsufficientGemsRecovery = {}
         amount = root.get("requiredGems")

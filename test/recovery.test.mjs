@@ -321,3 +321,38 @@ test("stale budget quote retains only bound safe exact replacement plus reconfir
     undefined,
   );
 });
+
+
+test("video duration refusal retains only bounded request-specific options", async () => {
+  const body = { controls: { modality: "video", quality: "low", durationSeconds: 6 } };
+  const options = [5, 10, 15];
+  const scenarios = [
+    ["preparePostGeneration", body, options, { durationOptionsSeconds: options }],
+    ["generatePost", body, options, { durationOptionsSeconds: options }],
+    ["preparePostGeneration", body, [5, 5], undefined],
+    ["preparePostGeneration", body, [61], undefined],
+    ["preparePostGeneration", body, [5.5], undefined],
+    ["preparePostGeneration", body, ["5"], undefined],
+    ["preparePostGeneration", { controls: { modality: "image" } }, options, undefined],
+    ["getAccountGemWallet", {}, options, undefined],
+  ];
+  for (const [operation, input, returnedOptions, expected] of scenarios) {
+    let calls = 0;
+    const sdk = new Kallfi({ apiKey: secret, fetch: async (_url, init) => {
+      calls++;
+      assert.deepEqual(JSON.parse(init.body), input);
+      return json({
+        code: "generate_video_duration_not_supported",
+        error: `Private payload ${secret}`,
+        durationOptionsSeconds: returnedOptions,
+      }, 400);
+    }});
+    const error = await errorOf(sdk, operation, input);
+    assert.equal(error.status, 400);
+    assert.equal(error.code, "generate_video_duration_not_supported");
+    assert.deepEqual(error.recovery, expected);
+    assert.equal(error.details, undefined);
+    assert.ok(!JSON.stringify(error).includes(secret));
+    assert.equal(calls, 1);
+  }
+});

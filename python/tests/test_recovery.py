@@ -244,3 +244,45 @@ def test_budget_quote_binding_and_insufficient_gems_safe_recovery():
                 sdk.call("commitAccountSoulMessageBudget", body=BUDGET, idempotency_key=ACTION)
             assert caught.value.recovery == recovery
             assert SECRET not in str(vars(caught.value))
+
+
+@pytest.mark.parametrize(
+    "operation,input_body,options,expected",
+    [
+        ("preparePostGeneration", {"controls": {"modality": "video"}}, [5, 10, 15],
+         {"durationOptionsSeconds": [5, 10, 15]}),
+        ("generatePost", {"controls": {"modality": "video"}}, [5, 10, 15],
+         {"durationOptionsSeconds": [5, 10, 15]}),
+        ("preparePostGeneration", {"controls": {"modality": "video"}}, [5, 5], None),
+        ("preparePostGeneration", {"controls": {"modality": "video"}}, [61], None),
+        ("preparePostGeneration", {"controls": {"modality": "video"}}, [True], None),
+        ("preparePostGeneration", {"controls": {"modality": "image"}}, [5], None),
+        ("getAccountGemWallet", {}, [5], None),
+    ],
+)
+def test_video_duration_options_are_bounded_and_request_specific(
+    operation, input_body, options, expected
+):
+    calls = []
+
+    def handler(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(400, json={
+            "code": "generate_video_duration_not_supported",
+            "error": SECRET,
+            "durationOptionsSeconds": options,
+        })
+
+    with httpx.Client(
+        base_url="https://api.kallfi.com", transport=httpx.MockTransport(handler)
+    ) as client:
+        sdk = Kallfi(api_key=SECRET, http_client=client)
+        with pytest.raises(KallfiAPIError) as caught:
+            sdk.call(operation, body=input_body, idempotency_key=ACTION)
+        error = caught.value
+        assert error.status == 400
+        assert error.code == "generate_video_duration_not_supported"
+        assert error.recovery == expected
+        assert error.details is None
+        assert SECRET not in str(vars(error))
+    assert calls == [input_body]
