@@ -1,6 +1,6 @@
 /* eslint-disable */
 // GENERATED FILE. Do not edit by hand; run `npm run generate`.
-// OpenAPI snapshot SHA-256: 0fbd368d110684498320a77931d05fa632cff991655b7473f91a837c93f9c485
+// OpenAPI snapshot SHA-256: 1363bf0125424569170fb669434bd1fcb6e4c4264ca811de7c9dbf197a69736a
 
 export interface ErrorResponse {
   "error": {
@@ -431,29 +431,7 @@ export interface ProductGenerateRequest {
   "quality": "low";
   "durationSeconds": 5 | 10 | 15;
 };
-  "references": ReadonlyArray<{
-  "id": string;
-  "source": {
-  "type": "post_image";
-  "postId": string;
-  "position": number;
-  "assetId"?: string | null;
-} | {
-  "type": "post_video_frame";
-  "postId": string;
-  "position": number;
-  "assetId": string;
-  "frameTimeSeconds": number;
-} | {
-  "type": "uploaded_asset";
-  "assetId": string;
-  "pendingUploadId": string;
-  "mediaType": "image" | "video";
-} | {
-  "type": "media_asset";
-  "assetId": string;
-};
-}>;
+  "references": ReadonlyArray<CreatorGenerationReference>;
   "upfrontPricingAuthorization"?: Record<string, unknown>;
   "expectedCommercialCommitment"?: Record<string, unknown>;
   "refinementActionId"?: string;
@@ -905,29 +883,7 @@ export interface ProductGeneratePricingRequest {
   "quality": "low";
   "durationSeconds": 5 | 10 | 15;
 };
-  "references": ReadonlyArray<{
-  "id": string;
-  "source": {
-  "type": "post_image";
-  "postId": string;
-  "position": number;
-  "assetId"?: string | null;
-} | {
-  "type": "post_video_frame";
-  "postId": string;
-  "position": number;
-  "assetId": string;
-  "frameTimeSeconds": number;
-} | {
-  "type": "uploaded_asset";
-  "assetId": string;
-  "pendingUploadId": string;
-  "mediaType": "image" | "video";
-} | {
-  "type": "media_asset";
-  "assetId": string;
-};
-}>;
+  "references": ReadonlyArray<CreatorGenerationReference>;
   "upfrontPricingAuthorization"?: Record<string, unknown>;
   "expectedCommercialCommitment"?: Record<string, unknown>;
   "refinementActionId"?: string;
@@ -1818,59 +1774,7 @@ export interface GetAccountPostPublicationStatusRequest {
 export interface PrepareAccountPostGenerationReferencesRequest {
   "body": {
   "version": 1;
-  "references": ReadonlyArray<{
-  "id": string;
-  "captionLabel"?: string;
-  "source": {
-  "type": "post_image";
-  "postId": string;
-  "position": number;
-  "assetId"?: string | null;
-  "usage"?: "public_post_reference";
-} | {
-  "type": "post_video_frame";
-  "postId": string;
-  "position": number;
-  "assetId": string;
-  "usage"?: "public_post_reference";
-  "frameTimeSeconds": number;
-} | {
-  "type": "post_video";
-  "postId": string;
-  "position": number;
-  "assetId"?: string | null;
-  "usage"?: "public_post_reference";
-  "videoSelection": {
-  "kind": "window";
-  "startMillis": number;
-  "endMillis": number;
-};
-} | {
-  "type": "uploaded_asset";
-  "assetId": string;
-  "pendingUploadId": string;
-  "mediaType": "image" | "video";
-  "videoSelection"?: {
-  "kind": "frame";
-  "frameTimeSeconds": number;
-} | {
-  "kind": "window";
-  "startMillis": number;
-  "endMillis": number;
-};
-} | {
-  "type": "media_asset";
-  "assetId": string;
-  "videoSelection"?: {
-  "kind": "frame";
-  "frameTimeSeconds": number;
-} | {
-  "kind": "window";
-  "startMillis": number;
-  "endMillis": number;
-};
-};
-}>;
+  "references": ReadonlyArray<CreatorGenerationReference>;
   "outputOwnerEntityId"?: string | null;
   "receipt"?: Record<string, unknown>;
   "mode"?: "read" | "prepare" | "retry_terminal_privacy";
@@ -3637,4 +3541,58 @@ export interface GetAccountGenerationCapabilitiesResponse {
   "identityMode": "generic" | "identity";
   "durationsSeconds": ReadonlyArray<number>;
 }>;
+}
+
+export interface CreatorGenerationReference {
+  "id": string;
+  "captionLabel"?: string;
+  "source": {
+  "type": "post_image";
+  "postId": string;
+  "position": number;
+  "assetId"?: string | null;
+  "usage"?: "public_post_reference";
+} | {
+  "type": "post_video_frame";
+  "postId": string;
+  "position": number;
+  "assetId": string;
+  "usage"?: "public_post_reference";
+  "frameTimeSeconds": number;
+} | {
+  "type": "post_video";
+  "postId": string;
+  "position": number;
+  "assetId"?: string | null;
+  "usage"?: "public_post_reference";
+  "videoSelection": {
+  "kind": "window";
+  "startMillis": number;
+  "endMillis": number;
+};
+} | {
+  "type": "uploaded_asset";
+  "assetId": string;
+  "pendingUploadId": string;
+  "mediaType": "image" | "video";
+  "videoSelection"?: {
+  "kind": "frame";
+  "frameTimeSeconds": number;
+} | {
+  "kind": "window";
+  "startMillis": number;
+  "endMillis": number;
+};
+} | {
+  "type": "media_asset";
+  "assetId": string;
+  "videoSelection"?: {
+  "kind": "frame";
+  "frameTimeSeconds": number;
+} | {
+  "kind": "window";
+  "startMillis": number;
+  "endMillis": number;
+};
+};
 }

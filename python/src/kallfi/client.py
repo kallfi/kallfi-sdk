@@ -265,12 +265,16 @@ def _api_error(
         outcome = None
     reconciliation = nested_first("reconciliationRequired")
     retry = nested_first("automaticRetryAllowed")
-    request_id = nested.get("request_id")
-    if not isinstance(request_id, str):
-        request_id = response.headers.get("x-request-id")
-    if (not isinstance(request_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", request_id)
-            or (api_key and api_key in request_id)):
-        request_id = None
+    def valid_request_id(candidate: Any) -> Optional[str]:
+        if (isinstance(candidate, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", candidate)
+                and not (api_key and api_key in candidate)):
+            return candidate
+        return None
+
+    request_id = (
+        valid_request_id(response.headers.get("x-request-id"))
+        or valid_request_id(nested.get("request_id"))
+    )
     reference_preflight: Optional[ReferencePreflightPending] = None
     receipt = root.get("receipt")
     if (
@@ -464,9 +468,17 @@ def _command(
     if (operation.get("requestBody") or {}).get("required") and body is None:
         raise ValueError("body is required for this operation")
     if body is not None:
-        kwargs["json"] = (
-            body.model_dump(mode="json", exclude_none=True) if isinstance(body, BaseModel) else body
-        )
+        if isinstance(body, BaseModel):
+            # Generation controls require explicit nulls (Personal owner, image duration).
+            # Preserve authored selections while omitting unset optional fields.
+            if operation_id in {
+                "prepareAccountPostGenerationReferences", "preparePostGeneration", "generatePost"
+            }:
+                kwargs["json"] = body.model_dump(mode="json", exclude_unset=True)
+            else:
+                kwargs["json"] = body.model_dump(mode="json", exclude_none=True)
+        else:
+            kwargs["json"] = body
     if operation["scope"] == "account":
         prefix = "/api" if urlparse(account_origin).hostname in {"kallfi.com", "kallfi.red"} else ""
         path = account_origin + prefix + path

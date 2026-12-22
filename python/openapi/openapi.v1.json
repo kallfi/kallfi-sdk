@@ -779,7 +779,7 @@
           "Product actions"
         ],
         "summary": "preparePostGeneration",
-        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. The ordinary current price response provides retailConsentQuoteId and pricingActionId. Retain the exact selected controls and publication/reference choices and both returned UUIDs for the separate launch. A price response is not a debit or generation. Call getAccountGenerationCapabilities before choosing controls. Use the exact duration offered for the desired quality and identity mode. Unsupported duration values return generate_video_duration_not_supported. Never round a request or assume a provider range is a priced duration.",
+        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. The ordinary current price response provides retailConsentQuoteId and pricingActionId. Retain the exact selected controls and publication/reference choices and both returned UUIDs for the separate launch. A price response is not a debit or generation. Call getAccountGenerationCapabilities before choosing controls. Use the exact duration offered for the desired quality and identity mode. Unsupported duration values return generate_video_duration_not_supported. Never round a request or assume a provider range is a priced duration. Reference sources and selections use the shared CreatorGenerationReference schema. Carry the identical authored references through preflight, price and launch. For admission refusal, correlationId (when returned) identifies the refusal, not an accepted generation.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -828,7 +828,22 @@
             "description": "Canonical durable product workflow accepted; terminal output must be observed separately."
           },
           "400": {
-            "description": "Canonical validation or action ID failure."
+            "description": "Canonical validation or action ID failure.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Actual transport correlation identifier, or generation-admission receipt identifier for a refusal. No accepted generation is implied.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Generation-Admission-Id": {
+                "description": "Identifier of the canonical generation admission refusal, when recorded or logging recovery was attempted.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
           },
           "401": {
             "description": "Credential or action admission denied."
@@ -837,7 +852,22 @@
             "description": "Canonical product, safety or ownership admission denied."
           },
           "409": {
-            "description": "Canonical revision, quote, balance, quota or idempotency conflict."
+            "description": "Canonical revision, quote, balance, quota or idempotency conflict.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Actual transport correlation identifier, or generation-admission receipt identifier for a refusal. No accepted generation is implied.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Generation-Admission-Id": {
+                "description": "Identifier of the canonical generation admission refusal, when recorded or logging recovery was attempted.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
           },
           "429": {
             "description": "Canonical bounded rate limit."
@@ -856,7 +886,7 @@
           "Product actions"
         ],
         "summary": "generatePost",
-        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. Ordinary retail launch uses the exact retailConsentQuoteId and pricingActionId from preparePostGeneration and a distinct launch Idempotency-Key. Omit null legacy quote fields; eligible older upfront authorizations remain supported. Observe the actual request through getAccountOperation until terminal. Call getAccountGenerationCapabilities before choosing controls. Use the exact duration offered for the desired quality and identity mode. Unsupported duration values return generate_video_duration_not_supported. Never round a request or assume a provider range is a priced duration.",
+        "description": "Runs the canonical account product command. Requires generations.image.create or generations.video.create according to controls.modality; active credential scope, current issuing membership, surface grant and account eligibility are rechecked. Existing product safety, business rules, idempotency and limits remain authoritative. Ordinary retail launch uses the exact retailConsentQuoteId and pricingActionId from preparePostGeneration and a distinct launch Idempotency-Key. Omit null legacy quote fields; eligible older upfront authorizations remain supported. Observe the actual request through getAccountOperation until terminal. Call getAccountGenerationCapabilities before choosing controls. Use the exact duration offered for the desired quality and identity mode. Unsupported duration values return generate_video_duration_not_supported. Never round a request or assume a provider range is a priced duration. Reference sources and selections use the shared CreatorGenerationReference schema. Carry the identical authored references through preflight, price and launch. For admission refusal, correlationId (when returned) identifies the refusal, not an accepted generation.",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -905,7 +935,22 @@
             "description": "Canonical durable product workflow accepted; terminal output must be observed separately."
           },
           "400": {
-            "description": "Canonical validation or action ID failure."
+            "description": "Canonical validation or action ID failure.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Actual transport correlation identifier, or generation-admission receipt identifier for a refusal. No accepted generation is implied.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Generation-Admission-Id": {
+                "description": "Identifier of the canonical generation admission refusal, when recorded or logging recovery was attempted.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
           },
           "401": {
             "description": "Credential or action admission denied."
@@ -914,7 +959,22 @@
             "description": "Canonical product, safety or ownership admission denied."
           },
           "409": {
-            "description": "Canonical revision, quote, balance, quota or idempotency conflict."
+            "description": "Canonical revision, quote, balance, quota or idempotency conflict.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Actual transport correlation identifier, or generation-admission receipt identifier for a refusal. No accepted generation is implied.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Generation-Admission-Id": {
+                "description": "Identifier of the canonical generation admission refusal, when recorded or logging recovery was attempted.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
           },
           "429": {
             "description": "Canonical bounded rate limit."
@@ -14105,128 +14165,9 @@
           "references": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "source": {
-                  "oneOf": [
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "const": "post_image"
-                        },
-                        "postId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "position": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "assetId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "postId",
-                        "position"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "const": "post_video_frame"
-                        },
-                        "postId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "position": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "assetId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "frameTimeSeconds": {
-                          "type": "number",
-                          "minimum": 0
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "postId",
-                        "position",
-                        "assetId",
-                        "frameTimeSeconds"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "const": "uploaded_asset"
-                        },
-                        "assetId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "pendingUploadId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "mediaType": {
-                          "enum": [
-                            "image",
-                            "video"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "assetId",
-                        "pendingUploadId",
-                        "mediaType"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "const": "media_asset"
-                        },
-                        "assetId": {
-                          "type": "string",
-                          "format": "uuid"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "assetId"
-                      ]
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "source"
-              ]
-            }
+              "$ref": "#/components/schemas/CreatorGenerationReference"
+            },
+            "maxItems": 3
           },
           "upfrontPricingAuthorization": {
             "type": "object",
@@ -16892,128 +16833,9 @@
           "references": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "source": {
-                  "oneOf": [
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "const": "post_image"
-                        },
-                        "postId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "position": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "assetId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "postId",
-                        "position"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "const": "post_video_frame"
-                        },
-                        "postId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "position": {
-                          "type": "integer",
-                          "minimum": 0
-                        },
-                        "assetId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "frameTimeSeconds": {
-                          "type": "number",
-                          "minimum": 0
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "postId",
-                        "position",
-                        "assetId",
-                        "frameTimeSeconds"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "const": "uploaded_asset"
-                        },
-                        "assetId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "pendingUploadId": {
-                          "type": "string",
-                          "format": "uuid"
-                        },
-                        "mediaType": {
-                          "enum": [
-                            "image",
-                            "video"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "assetId",
-                        "pendingUploadId",
-                        "mediaType"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "type": {
-                          "const": "media_asset"
-                        },
-                        "assetId": {
-                          "type": "string",
-                          "format": "uuid"
-                        }
-                      },
-                      "required": [
-                        "type",
-                        "assetId"
-                      ]
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "id",
-                "source"
-              ]
-            }
+              "$ref": "#/components/schemas/CreatorGenerationReference"
+            },
+            "maxItems": 3
           },
           "upfrontPricingAuthorization": {
             "type": "object",
@@ -22005,319 +21827,7 @@
               "references": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "description": "Stable Draft media ID"
-                    },
-                    "captionLabel": {
-                      "type": "string"
-                    },
-                    "source": {
-                      "oneOf": [
-                        {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "enum": [
-                                "post_image"
-                              ]
-                            },
-                            "postId": {
-                              "type": "string",
-                              "format": "uuid"
-                            },
-                            "position": {
-                              "type": "integer",
-                              "minimum": 0
-                            },
-                            "assetId": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
-                              "format": "uuid"
-                            },
-                            "usage": {
-                              "type": "string",
-                              "enum": [
-                                "public_post_reference"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "type",
-                            "postId",
-                            "position"
-                          ]
-                        },
-                        {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "enum": [
-                                "post_video_frame"
-                              ]
-                            },
-                            "postId": {
-                              "type": "string",
-                              "format": "uuid"
-                            },
-                            "position": {
-                              "type": "integer",
-                              "minimum": 0
-                            },
-                            "assetId": {
-                              "type": "string",
-                              "format": "uuid"
-                            },
-                            "usage": {
-                              "type": "string",
-                              "enum": [
-                                "public_post_reference"
-                              ]
-                            },
-                            "frameTimeSeconds": {
-                              "type": "number",
-                              "minimum": 0
-                            }
-                          },
-                          "required": [
-                            "type",
-                            "postId",
-                            "position",
-                            "assetId",
-                            "frameTimeSeconds"
-                          ]
-                        },
-                        {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "enum": [
-                                "post_video"
-                              ]
-                            },
-                            "postId": {
-                              "type": "string",
-                              "format": "uuid"
-                            },
-                            "position": {
-                              "type": "integer",
-                              "minimum": 0
-                            },
-                            "assetId": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
-                              "format": "uuid"
-                            },
-                            "usage": {
-                              "type": "string",
-                              "enum": [
-                                "public_post_reference"
-                              ]
-                            },
-                            "videoSelection": {
-                              "type": "object",
-                              "additionalProperties": false,
-                              "properties": {
-                                "kind": {
-                                  "type": "string",
-                                  "enum": [
-                                    "window"
-                                  ]
-                                },
-                                "startMillis": {
-                                  "type": "integer",
-                                  "minimum": 0
-                                },
-                                "endMillis": {
-                                  "type": "integer",
-                                  "exclusiveMinimum": 0
-                                }
-                              },
-                              "required": [
-                                "kind",
-                                "startMillis",
-                                "endMillis"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "type",
-                            "postId",
-                            "position",
-                            "videoSelection"
-                          ]
-                        },
-                        {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "enum": [
-                                "uploaded_asset"
-                              ]
-                            },
-                            "assetId": {
-                              "type": "string",
-                              "format": "uuid"
-                            },
-                            "pendingUploadId": {
-                              "type": "string",
-                              "format": "uuid"
-                            },
-                            "mediaType": {
-                              "type": "string",
-                              "enum": [
-                                "image",
-                                "video"
-                              ]
-                            },
-                            "videoSelection": {
-                              "oneOf": [
-                                {
-                                  "type": "object",
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "kind": {
-                                      "type": "string",
-                                      "enum": [
-                                        "frame"
-                                      ]
-                                    },
-                                    "frameTimeSeconds": {
-                                      "type": "number",
-                                      "minimum": 0
-                                    }
-                                  },
-                                  "required": [
-                                    "kind",
-                                    "frameTimeSeconds"
-                                  ]
-                                },
-                                {
-                                  "type": "object",
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "kind": {
-                                      "type": "string",
-                                      "enum": [
-                                        "window"
-                                      ]
-                                    },
-                                    "startMillis": {
-                                      "type": "integer",
-                                      "minimum": 0
-                                    },
-                                    "endMillis": {
-                                      "type": "integer",
-                                      "exclusiveMinimum": 0
-                                    }
-                                  },
-                                  "required": [
-                                    "kind",
-                                    "startMillis",
-                                    "endMillis"
-                                  ]
-                                }
-                              ]
-                            }
-                          },
-                          "required": [
-                            "type",
-                            "assetId",
-                            "pendingUploadId",
-                            "mediaType"
-                          ]
-                        },
-                        {
-                          "type": "object",
-                          "additionalProperties": false,
-                          "properties": {
-                            "type": {
-                              "type": "string",
-                              "enum": [
-                                "media_asset"
-                              ]
-                            },
-                            "assetId": {
-                              "type": "string",
-                              "format": "uuid"
-                            },
-                            "videoSelection": {
-                              "oneOf": [
-                                {
-                                  "type": "object",
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "kind": {
-                                      "type": "string",
-                                      "enum": [
-                                        "frame"
-                                      ]
-                                    },
-                                    "frameTimeSeconds": {
-                                      "type": "number",
-                                      "minimum": 0
-                                    }
-                                  },
-                                  "required": [
-                                    "kind",
-                                    "frameTimeSeconds"
-                                  ]
-                                },
-                                {
-                                  "type": "object",
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "kind": {
-                                      "type": "string",
-                                      "enum": [
-                                        "window"
-                                      ]
-                                    },
-                                    "startMillis": {
-                                      "type": "integer",
-                                      "minimum": 0
-                                    },
-                                    "endMillis": {
-                                      "type": "integer",
-                                      "exclusiveMinimum": 0
-                                    }
-                                  },
-                                  "required": [
-                                    "kind",
-                                    "startMillis",
-                                    "endMillis"
-                                  ]
-                                }
-                              ]
-                            }
-                          },
-                          "required": [
-                            "type",
-                            "assetId"
-                          ]
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "source"
-                  ]
+                  "$ref": "#/components/schemas/CreatorGenerationReference"
                 },
                 "maxItems": 3
               },
@@ -31611,6 +31121,322 @@
           "imageQualities",
           "video"
         ]
+      },
+      "CreatorGenerationReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable Draft media ID"
+          },
+          "captionLabel": {
+            "type": "string"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "post_image"
+                    ]
+                  },
+                  "postId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "assetId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "usage": {
+                    "type": "string",
+                    "enum": [
+                      "public_post_reference"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "postId",
+                  "position"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "post_video_frame"
+                    ]
+                  },
+                  "postId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "assetId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "usage": {
+                    "type": "string",
+                    "enum": [
+                      "public_post_reference"
+                    ]
+                  },
+                  "frameTimeSeconds": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "type",
+                  "postId",
+                  "position",
+                  "assetId",
+                  "frameTimeSeconds"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "post_video"
+                    ]
+                  },
+                  "postId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "assetId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "usage": {
+                    "type": "string",
+                    "enum": [
+                      "public_post_reference"
+                    ]
+                  },
+                  "videoSelection": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "window"
+                        ]
+                      },
+                      "startMillis": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "endMillis": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "startMillis",
+                      "endMillis"
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "postId",
+                  "position",
+                  "videoSelection"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "uploaded_asset"
+                    ]
+                  },
+                  "assetId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "pendingUploadId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "mediaType": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "video"
+                    ]
+                  },
+                  "videoSelection": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "frame"
+                            ]
+                          },
+                          "frameTimeSeconds": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "frameTimeSeconds"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "window"
+                            ]
+                          },
+                          "startMillis": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "endMillis": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "startMillis",
+                          "endMillis"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "assetId",
+                  "pendingUploadId",
+                  "mediaType"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "media_asset"
+                    ]
+                  },
+                  "assetId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "videoSelection": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "frame"
+                            ]
+                          },
+                          "frameTimeSeconds": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "frameTimeSeconds"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "window"
+                            ]
+                          },
+                          "startMillis": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "endMillis": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "startMillis",
+                          "endMillis"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type",
+                  "assetId"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "source"
+        ],
+        "description": "The exact same authored reference IDs, source locators and optional videoSelection used for preflight, pricing and generation. A video window has integer millisecond endpoints and selects the full source for clips up to 5000ms, or an exact 5000ms window for longer sources. For a video output, omission means the full canonical clip only if it is at most 5000ms; omission remains distinct from an explicit window in the preflight and quote bindings. For image output, select an explicit frame. Never change a selection or source after preflight and pricing."
       }
     }
   }

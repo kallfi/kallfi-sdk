@@ -992,58 +992,6 @@ class Controls2(BaseModel):
     )
 
 
-class Source5(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["post_image"]
-    postId: UUID
-    position: conint(ge=0)
-    assetId: Optional[str] = None
-
-
-class Source6(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["post_video_frame"]
-    postId: UUID
-    position: conint(ge=0)
-    assetId: UUID
-    frameTimeSeconds: confloat(ge=0.0)
-
-
-class MediaType5(Enum):
-    image = "image"
-    video = "video"
-
-
-class Source7(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["uploaded_asset"]
-    assetId: UUID
-    pendingUploadId: UUID
-    mediaType: MediaType5
-
-
-class Source8(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["media_asset"]
-    assetId: UUID
-
-
-class Reference(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    id: str
-    source: Union[Source5, Source6, Source7, Source8]
-
-
 class PostMode(Enum):
     publish = "publish"
     draft = "draft"
@@ -1071,53 +1019,6 @@ class OrdinaryRetailConsent(BaseModel):
     termsFingerprint: constr(pattern=r"^[a-f0-9]{64}$")
     visibleGems: conint(ge=1, le=9007199254740991)
     bonusSpendPolicy: BonusSpendPolicy
-
-
-class ProductGenerateRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    version: Version
-    safetyClass: Optional[SafetyClass] = None
-    outputOwner: OutputOwner
-    prompt: str
-    controls: Union[Controls, Controls1, Controls2]
-    references: list[Reference]
-    upfrontPricingAuthorization: Optional[dict[str, Any]] = Field(
-        None,
-        description="Opaque canonical pricing response authorization; round-trip unchanged.",
-    )
-    expectedCommercialCommitment: Optional[dict[str, Any]] = None
-    refinementActionId: Optional[UUID] = None
-    refinementPreparationId: Optional[UUID] = None
-    postMode: Optional[PostMode] = Field(
-        None,
-        description="Authored publication choice. Use draft for a private QA or deferred-publication request. Reuse the same selected mode in pricing and launch.",
-    )
-    anatomyAssist: Optional[bool] = Field(
-        None,
-        description="Optional RED-only anatomy assist selection. The recognized host and current product admission own availability.",
-    )
-    retryParentRequestId: Optional[UUID] = Field(
-        None,
-        description="Exact retained prior generation request identifier for an intentional retry. Server revalidates the original media and selected publication mode.",
-    )
-    referenceMediaPreflight: Optional[ReferenceMediaPreflight] = Field(
-        None,
-        description="Opaque locator returned by prepareAccountPostGenerationReferences; round-trip unchanged. The server verifies the reference package.",
-    )
-    retailConsentQuoteId: Optional[UUID] = Field(
-        None,
-        description="Current ordinary retail quote ID returned by preparePostGeneration. Use with the returned pricingActionId and a distinct launch Idempotency-Key. Legacy opaque upfrontPricingAuthorization is a separate supported handoff.",
-    )
-    pricingActionId: Optional[UUID] = Field(
-        None,
-        description="Exact pricingActionId returned alongside retailConsentQuoteId. This is the original pricing UUID, not the distinct launch Idempotency-Key.",
-    )
-    ordinaryRetailConsent: Optional[OrdinaryRetailConsent] = Field(
-        None,
-        description="Ordinary direct retail consent to exact server-projected price and terms. Omit retailConsentQuoteId, pricingActionId, upfrontPricingAuthorization, expectedCommercialCommitment and refinement identifiers when using this mode. Server recomputes and authorizes terms before accepting.",
-    )
 
 
 class AccountConversationStartBody(BaseModel):
@@ -1174,7 +1075,7 @@ class RequestedIdentity(BaseModel):
     creaturePresentation: Optional[CreaturePresentation] = None
 
 
-class Reference1(BaseModel):
+class Reference(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -1223,7 +1124,7 @@ class Body(BaseModel):
         description="Human and Anime require humanPresentation. Auto and Creature use null or omit humanPresentation. Anime requires appearanceContractVersion=2.",
     )
     appearanceContractVersion: Literal[2] = 2
-    references: Optional[list[Reference1]] = Field(None, max_length=3)
+    references: Optional[list[Reference]] = Field(None, max_length=3)
     pendingUploadId: Optional[UUID] = None
     cloudflareImageId: Optional[str] = None
     expectedCommercialCommitment: ExpectedCommercialCommitment = Field(
@@ -1315,7 +1216,7 @@ class Body1(BaseModel):
         description="Human and Anime require humanPresentation. Auto and Creature use null or omit humanPresentation. Anime requires appearanceContractVersion=2.",
     )
     appearanceContractVersion: Literal[2] = 2
-    references: Optional[list[Reference1]] = Field(None, max_length=3)
+    references: Optional[list[Reference]] = Field(None, max_length=3)
     pendingUploadId: Optional[UUID] = None
     cloudflareImageId: Optional[str] = None
     expectedCommercialCommitment: ExpectedCommercialCommitment = Field(
@@ -1600,7 +1501,7 @@ class MediaItem(BaseModel):
     duration: Optional[float] = None
 
 
-class Source9(Enum):
+class Source5(Enum):
     not_applicable = "not_applicable"
     subscription_free_message = "subscription_free_message"
     creator_budget = "creator_budget"
@@ -1626,7 +1527,7 @@ class CommercialTermsMode(Enum):
 
 
 class NextMessageBilling(BaseModel):
-    source: Source9
+    source: Source5
     payer: Payer
     fanChargeState: FanChargeState
     chargedVisibleGems: float
@@ -1658,7 +1559,7 @@ class NextMessageBilling(BaseModel):
 
 
 class Billing(BaseModel):
-    source: Source9
+    source: Source5
     payer: Payer
     fanChargeState: FanChargeState
     chargedVisibleGems: float
@@ -1722,7 +1623,7 @@ class Body13(BaseModel):
 
 
 class ExpectedBilling(BaseModel):
-    source: Source9
+    source: Source5
     payer: Payer
     fanChargeState: FanChargeState
     chargedVisibleGems: float
@@ -1985,92 +1886,6 @@ class Controls5(BaseModel):
     durationSeconds: DurationSeconds3 = Field(
         ...,
         description="Only where Low is available. Read the returned duration list first.",
-    )
-
-
-class Source12(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["post_image"]
-    postId: UUID
-    position: conint(ge=0)
-    assetId: Optional[str] = None
-
-
-class Source13(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["post_video_frame"]
-    postId: UUID
-    position: conint(ge=0)
-    assetId: UUID
-    frameTimeSeconds: confloat(ge=0.0)
-
-
-class Source14(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["uploaded_asset"]
-    assetId: UUID
-    pendingUploadId: UUID
-    mediaType: MediaType5
-
-
-class Source15(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Literal["media_asset"]
-    assetId: UUID
-
-
-class Reference3(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    id: str
-    source: Union[Source12, Source13, Source14, Source15]
-
-
-class ProductGeneratePricingRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    version: Version
-    safetyClass: Optional[SafetyClass] = None
-    outputOwner: OutputOwner
-    prompt: str
-    controls: Union[Controls3, Controls4, Controls5]
-    references: list[Reference3]
-    upfrontPricingAuthorization: Optional[dict[str, Any]] = Field(
-        None,
-        description="Opaque canonical pricing response authorization; round-trip unchanged.",
-    )
-    expectedCommercialCommitment: Optional[dict[str, Any]] = None
-    refinementActionId: Optional[UUID] = None
-    refinementPreparationId: Optional[UUID] = None
-    pricingActionId: Optional[UUID] = Field(
-        None,
-        description="Bound to UUID Idempotency-Key by the authenticated dispatcher. Omit or send the identical UUID; retain for quote retries.",
-    )
-    postMode: Optional[PostMode] = Field(
-        None,
-        description="Authored publication choice. Use draft for a private QA or deferred-publication request. Reuse the same selected mode in pricing and launch.",
-    )
-    anatomyAssist: Optional[bool] = Field(
-        None,
-        description="Optional RED-only anatomy assist selection. The recognized host and current product admission own availability.",
-    )
-    retryParentRequestId: Optional[UUID] = Field(
-        None,
-        description="Exact retained prior generation request identifier for an intentional retry. Server revalidates the original media and selected publication mode.",
-    )
-    referenceMediaPreflight: Optional[ReferenceMediaPreflight] = Field(
-        None,
-        description="Opaque locator returned by prepareAccountPostGenerationReferences; round-trip unchanged. The server verifies the reference package.",
     )
 
 
@@ -2399,7 +2214,7 @@ class OfferPrices(BaseModel):
     video: Video
 
 
-class Source16(Enum):
+class Source8(Enum):
     catalog = "catalog"
     fallback = "fallback"
 
@@ -2413,7 +2228,7 @@ class Image1(BaseModel):
     minVisibleGems: confloat(ge=0.0)
     maxVisibleGems: confloat(ge=0.0)
     policyVersionId: Optional[str] = None
-    source: Source16
+    source: Source8
 
 
 class Video1(BaseModel):
@@ -2425,7 +2240,7 @@ class Video1(BaseModel):
     minVisibleGems: confloat(ge=0.0)
     maxVisibleGems: confloat(ge=0.0)
     policyVersionId: Optional[str] = None
-    source: Source16
+    source: Source8
 
 
 class GenerationPriceBounds(BaseModel):
@@ -2758,7 +2573,7 @@ class UpdateAccountSoulAutomationPreferencesRequest(BaseModel):
     query: Optional[dict[str, Any]] = None
 
 
-class Source18(Enum):
+class Source10(Enum):
     not_applicable = "not_applicable"
     subscription_free_message = "subscription_free_message"
     creator_budget = "creator_budget"
@@ -2767,7 +2582,7 @@ class Source18(Enum):
 
 
 class MessageSendBillingPreview(BaseModel):
-    source: Source18
+    source: Source10
     affordable: bool
     chargedVisibleGems: float
     visibleGemHalfUnits: Optional[float] = None
@@ -2807,7 +2622,7 @@ class MessageSendBillingPreview(BaseModel):
 
 
 class MessageSendBillingExpectedTerms(BaseModel):
-    source: Source18
+    source: Source10
     payer: Payer
     fanChargeState: FanChargeState
     chargedVisibleGems: float
@@ -3595,157 +3410,6 @@ class Version2(Enum):
     integer_1 = 1
 
 
-class Type2(Enum):
-    post_image = "post_image"
-
-
-class Usage(Enum):
-    public_post_reference = "public_post_reference"
-
-
-class Source20(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Type2
-    postId: UUID
-    position: conint(ge=0)
-    assetId: Optional[UUID] = None
-    usage: Optional[Usage] = None
-
-
-class Type3(Enum):
-    post_video_frame = "post_video_frame"
-
-
-class Source21(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Type3
-    postId: UUID
-    position: conint(ge=0)
-    assetId: UUID
-    usage: Optional[Usage] = None
-    frameTimeSeconds: confloat(ge=0.0)
-
-
-class Type4(Enum):
-    post_video = "post_video"
-
-
-class Kind27(Enum):
-    window = "window"
-
-
-class VideoSelection(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind27
-    startMillis: conint(ge=0)
-    endMillis: PositiveInt
-
-
-class Source22(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Type4
-    postId: UUID
-    position: conint(ge=0)
-    assetId: Optional[UUID] = None
-    usage: Optional[Usage] = None
-    videoSelection: VideoSelection
-
-
-class Type5(Enum):
-    uploaded_asset = "uploaded_asset"
-
-
-class Kind28(Enum):
-    frame = "frame"
-
-
-class VideoSelection1(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind28
-    frameTimeSeconds: confloat(ge=0.0)
-
-
-class Kind29(Enum):
-    window = "window"
-
-
-class VideoSelection2(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind29
-    startMillis: conint(ge=0)
-    endMillis: PositiveInt
-
-
-class Source23(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Type5
-    assetId: UUID
-    pendingUploadId: UUID
-    mediaType: MediaType5
-    videoSelection: Optional[Union[VideoSelection1, VideoSelection2]] = None
-
-
-class Type6(Enum):
-    media_asset = "media_asset"
-
-
-class Kind30(Enum):
-    frame = "frame"
-
-
-class VideoSelection3(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind30
-    frameTimeSeconds: confloat(ge=0.0)
-
-
-class Kind31(Enum):
-    window = "window"
-
-
-class VideoSelection4(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind31
-    startMillis: conint(ge=0)
-    endMillis: PositiveInt
-
-
-class Source24(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    type: Type6
-    assetId: UUID
-    videoSelection: Optional[Union[VideoSelection3, VideoSelection4]] = None
-
-
-class Reference4(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    id: str = Field(..., description="Stable Draft media ID")
-    captionLabel: Optional[str] = None
-    source: Union[Source20, Source21, Source22, Source23, Source24]
-
-
 class Mode1(Enum):
     read = "read"
     prepare = "prepare"
@@ -3760,34 +3424,7 @@ class RetryIntent(BaseModel):
     retryFingerprint: constr(pattern=r"^[a-f0-9]{64}$")
 
 
-class Body23(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    version: Version2
-    references: list[Reference4] = Field(..., max_length=3)
-    outputOwnerEntityId: Optional[UUID] = None
-    receipt: Optional[dict[str, Any]] = Field(
-        None,
-        description="Opaque exact canonical reference-preflight receipt, including pending locators where returned.",
-    )
-    mode: Optional[Mode1] = None
-    retainedOriginalRequestId: Optional[UUID] = None
-    retryIntent: Optional[RetryIntent] = None
-
-
-class PrepareAccountPostGenerationReferencesRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    body: Body23 = Field(
-        ...,
-        description="Unmodified canonical reference-preflight body. The existing handler owns input parsing, preparation versus read semantics, authorization, safety and receipt validation. A supplied receipt is re-read and never starts another classification.",
-    )
-    query: Optional[dict[str, Any]] = None
-
-
-class Type7(Enum):
+class Type2(Enum):
     image = "image"
     video = "video"
 
@@ -3796,7 +3433,7 @@ class MediaItem1(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    type: Type7
+    type: Type2
     assetId: Optional[UUID] = None
     muxAssetId: Optional[str] = None
     muxPlaybackId: Optional[str] = None
@@ -3850,7 +3487,7 @@ class MediaItem2(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    type: Type7
+    type: Type2
     assetId: Optional[UUID] = None
     muxAssetId: Optional[str] = None
     muxPlaybackId: Optional[str] = None
@@ -3960,7 +3597,7 @@ class Selector1(BaseModel):
     webSurface: Optional[WebSurface] = None
 
 
-class Usage3(BaseModel):
+class Usage(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -4094,7 +3731,7 @@ class ExpectedQuote(BaseModel):
     variantVersionId: UUID
     variantVersion: conint(ge=1)
     selector: Selector1
-    usage: Usage3
+    usage: Usage
     rates: Rates
     components: Components
     catalogValueCents: float
@@ -4233,7 +3870,7 @@ class ExpectedQuote1(BaseModel):
     variantVersionId: UUID
     variantVersion: conint(ge=1)
     selector: Selector3
-    usage: Usage3
+    usage: Usage
     rates: Rates
     components: Components1
     catalogValueCents: float
@@ -4353,13 +3990,13 @@ class PromoteAccountDmRequestRequest(BaseModel):
     query: Query20
 
 
-class MediaType8(Enum):
+class MediaType5(Enum):
     image = "image"
     video = "video"
     mixed = "mixed"
 
 
-class Kind32(Enum):
+class Kind27(Enum):
     trim = "trim"
 
 
@@ -4367,16 +4004,16 @@ class Transform15(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind32
+    kind: Kind27
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind33(Enum):
+class Kind28(Enum):
     video_segments = "video-segments"
 
 
-class Source25(BaseModel):
+class Source12(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -4390,18 +4027,18 @@ class Segment5(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform16(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind33
+    kind: Kind28
     segments: list[Segment5] = Field(..., max_length=24, min_length=1)
 
 
-class Kind34(Enum):
+class Kind29(Enum):
     crop = "crop"
 
 
@@ -4409,7 +4046,7 @@ class Transform17(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind34
+    kind: Kind29
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -4426,11 +4063,11 @@ class MediaAttachments3(BaseModel):
     transform: Optional[Union[Transform15, Transform16, Transform17]] = None
 
 
-class MediaType9(Enum):
+class MediaType6(Enum):
     image = "image"
 
 
-class Kind35(Enum):
+class Kind30(Enum):
     trim = "trim"
 
 
@@ -4438,12 +4075,12 @@ class Transform18(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind35
+    kind: Kind30
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind36(Enum):
+class Kind31(Enum):
     video_segments = "video-segments"
 
 
@@ -4453,18 +4090,18 @@ class Segment6(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform19(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind36
+    kind: Kind31
     segments: list[Segment6] = Field(..., max_length=24, min_length=1)
 
 
-class Kind37(Enum):
+class Kind32(Enum):
     crop = "crop"
 
 
@@ -4472,7 +4109,7 @@ class Transform20(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind37
+    kind: Kind32
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -4483,7 +4120,7 @@ class MediaAttachments4(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    mediaType: MediaType9
+    mediaType: MediaType6
     cloudflareImageId: Optional[str] = None
     imageUrl: Optional[str] = None
     pendingUploadId: UUID
@@ -4493,11 +4130,11 @@ class MediaAttachments4(BaseModel):
     transform: Optional[Union[Transform18, Transform19, Transform20]] = None
 
 
-class MediaType10(Enum):
+class MediaType7(Enum):
     video = "video"
 
 
-class Kind38(Enum):
+class Kind33(Enum):
     trim = "trim"
 
 
@@ -4505,12 +4142,12 @@ class Transform21(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind38
+    kind: Kind33
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind39(Enum):
+class Kind34(Enum):
     video_segments = "video-segments"
 
 
@@ -4520,18 +4157,18 @@ class Segment7(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform22(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind39
+    kind: Kind34
     segments: list[Segment7] = Field(..., max_length=24, min_length=1)
 
 
-class Kind40(Enum):
+class Kind35(Enum):
     crop = "crop"
 
 
@@ -4539,7 +4176,7 @@ class Transform23(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind40
+    kind: Kind35
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -4550,7 +4187,7 @@ class MediaAttachments5(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    mediaType: MediaType10
+    mediaType: MediaType7
     muxUploadId: str
     muxAssetId: Optional[str] = None
     muxPlaybackId: Optional[str] = None
@@ -4561,15 +4198,102 @@ class MediaAttachments5(BaseModel):
     transform: Optional[Union[Transform21, Transform22, Transform23]] = None
 
 
-class MediaType11(Enum):
+class MediaType8(Enum):
     image = "image"
+
+
+class Kind36(Enum):
+    trim = "trim"
+
+
+class Transform24(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind36
+    startSeconds: confloat(ge=0.0)
+    endSeconds: PositiveFloat
+
+
+class Kind37(Enum):
+    video_segments = "video-segments"
+
+
+class Segment8(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    startSeconds: confloat(ge=0.0)
+    endSeconds: PositiveFloat
+    source: Optional[Source12] = None
+
+
+class Transform25(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind37
+    segments: list[Segment8] = Field(..., max_length=24, min_length=1)
+
+
+class Kind38(Enum):
+    crop = "crop"
+
+
+class Transform26(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind38
+    x: confloat(ge=0.0, le=1.0)
+    y: confloat(ge=0.0, le=1.0)
+    width: confloat(ge=0.0, le=1.0)
+    height: confloat(ge=0.0, le=1.0)
+
+
+class ImageAttachment1(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    mediaType: Optional[MediaType8] = None
+    cloudflareImageId: Optional[str] = None
+    imageUrl: Optional[str] = None
+    pendingUploadId: UUID
+    rawDimensions: Optional[dict[str, Any]] = None
+    matteAnalysis: Optional[dict[str, Any]] = None
+    mediaFitMode: Optional[MediaFitMode] = None
+    transform: Optional[Union[Transform24, Transform25, Transform26]] = None
+
+
+class Kind39(Enum):
+    image = "image"
+
+
+class PaidPreview5(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind39
+
+
+class Kind40(Enum):
+    video = "video"
+
+
+class PaidPreview6(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind40
+    startMillis: Optional[conint(ge=0, le=43200000)] = None
+    durationMillis: conint(ge=500, le=43200000)
 
 
 class Kind41(Enum):
     trim = "trim"
 
 
-class Transform24(BaseModel):
+class Transform27(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -4582,111 +4306,24 @@ class Kind42(Enum):
     video_segments = "video-segments"
 
 
-class Segment8(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    startSeconds: confloat(ge=0.0)
-    endSeconds: PositiveFloat
-    source: Optional[Source25] = None
-
-
-class Transform25(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind42
-    segments: list[Segment8] = Field(..., max_length=24, min_length=1)
-
-
-class Kind43(Enum):
-    crop = "crop"
-
-
-class Transform26(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind43
-    x: confloat(ge=0.0, le=1.0)
-    y: confloat(ge=0.0, le=1.0)
-    width: confloat(ge=0.0, le=1.0)
-    height: confloat(ge=0.0, le=1.0)
-
-
-class ImageAttachment1(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    mediaType: Optional[MediaType11] = None
-    cloudflareImageId: Optional[str] = None
-    imageUrl: Optional[str] = None
-    pendingUploadId: UUID
-    rawDimensions: Optional[dict[str, Any]] = None
-    matteAnalysis: Optional[dict[str, Any]] = None
-    mediaFitMode: Optional[MediaFitMode] = None
-    transform: Optional[Union[Transform24, Transform25, Transform26]] = None
-
-
-class Kind44(Enum):
-    image = "image"
-
-
-class PaidPreview5(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind44
-
-
-class Kind45(Enum):
-    video = "video"
-
-
-class PaidPreview6(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind45
-    startMillis: Optional[conint(ge=0, le=43200000)] = None
-    durationMillis: conint(ge=500, le=43200000)
-
-
-class Kind46(Enum):
-    trim = "trim"
-
-
-class Transform27(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-    kind: Kind46
-    startSeconds: confloat(ge=0.0)
-    endSeconds: PositiveFloat
-
-
-class Kind47(Enum):
-    video_segments = "video-segments"
-
-
 class Segment9(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform28(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind47
+    kind: Kind42
     segments: list[Segment9] = Field(..., max_length=24, min_length=1)
 
 
-class Kind48(Enum):
+class Kind43(Enum):
     crop = "crop"
 
 
@@ -4694,7 +4331,7 @@ class Transform29(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind48
+    kind: Kind43
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -4706,7 +4343,7 @@ class Body29(BaseModel):
         extra="forbid",
     )
     caption: constr(max_length=500)
-    mediaType: MediaType8
+    mediaType: MediaType5
     entityId: Optional[UUID] = Field(
         ...,
         description="Exact admitted posting Soul UUID, or explicit null to post as Account; preserve the same field on receipt recovery.",
@@ -4763,7 +4400,7 @@ class GetAccountPostUploadReceiptRequest(BaseModel):
     query: Query21
 
 
-class Kind49(Enum):
+class Kind44(Enum):
     retained = "retained"
 
 
@@ -4771,11 +4408,11 @@ class Items(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind49
+    kind: Kind44
     assetId: UUID
 
 
-class Kind50(Enum):
+class Kind45(Enum):
     draft = "draft"
     public_post = "public-post"
 
@@ -4784,12 +4421,12 @@ class Items1(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind50
+    kind: Kind45
     sourcePostId: UUID
     sourceAssetId: UUID
 
 
-class Kind51(Enum):
+class Kind46(Enum):
     upload = "upload"
 
 
@@ -4797,13 +4434,13 @@ class Items2(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind51
-    mediaType: MediaType11
+    kind: Kind46
+    mediaType: MediaType8
     pendingUploadId: UUID
     mediaFitMode: Optional[MediaFitMode] = None
 
 
-class MediaType13(Enum):
+class MediaType10(Enum):
     video = "video"
 
 
@@ -4811,8 +4448,8 @@ class Items3(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind51
-    mediaType: MediaType13
+    kind: Kind46
+    mediaType: MediaType10
     muxUploadId: str
     mediaFitMode: Optional[MediaFitMode] = None
 
@@ -4850,7 +4487,7 @@ class EditAccountPublishedPostAttachmentsRequest(BaseModel):
     query: Query22
 
 
-class Kind53(Enum):
+class Kind48(Enum):
     account_profile = "account_profile"
     all_souls = "all_souls"
 
@@ -4859,10 +4496,10 @@ class Scope(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind53
+    kind: Kind48
 
 
-class Kind54(Enum):
+class Kind49(Enum):
     soul = "soul"
 
 
@@ -4870,7 +4507,7 @@ class Scope1(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind54
+    kind: Kind49
     soulId: UUID
 
 
@@ -4914,11 +4551,11 @@ class Action3(Enum):
     edit_media = "edit_media"
 
 
-class Kind55(Enum):
+class Kind50(Enum):
     retained = "retained"
 
 
-class Kind56(Enum):
+class Kind51(Enum):
     trim = "trim"
 
 
@@ -4926,12 +4563,12 @@ class Transform30(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind56
+    kind: Kind51
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind57(Enum):
+class Kind52(Enum):
     video_segments = "video-segments"
 
 
@@ -4941,18 +4578,18 @@ class Segment10(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform31(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind57
+    kind: Kind52
     segments: list[Segment10] = Field(..., max_length=24, min_length=1)
 
 
-class Kind58(Enum):
+class Kind53(Enum):
     crop = "crop"
 
 
@@ -4960,7 +4597,7 @@ class Transform32(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind58
+    kind: Kind53
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -4971,17 +4608,17 @@ class Items4(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind55
+    kind: Kind50
     assetId: UUID
     transform: Optional[Union[Transform30, Transform31, Transform32]] = None
 
 
-class Kind59(Enum):
+class Kind54(Enum):
     draft = "draft"
     public_post = "public-post"
 
 
-class Kind60(Enum):
+class Kind55(Enum):
     trim = "trim"
 
 
@@ -4989,12 +4626,12 @@ class Transform33(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind60
+    kind: Kind55
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind61(Enum):
+class Kind56(Enum):
     video_segments = "video-segments"
 
 
@@ -5004,18 +4641,18 @@ class Segment11(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform34(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind61
+    kind: Kind56
     segments: list[Segment11] = Field(..., max_length=24, min_length=1)
 
 
-class Kind62(Enum):
+class Kind57(Enum):
     crop = "crop"
 
 
@@ -5023,7 +4660,7 @@ class Transform35(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind62
+    kind: Kind57
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -5034,21 +4671,21 @@ class Items5(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind59
+    kind: Kind54
     sourcePostId: UUID
     sourceAssetId: UUID
     transform: Optional[Union[Transform33, Transform34, Transform35]] = None
 
 
-class Kind63(Enum):
+class Kind58(Enum):
     upload = "upload"
 
 
-class MediaType14(Enum):
+class MediaType11(Enum):
     image = "image"
 
 
-class Kind64(Enum):
+class Kind59(Enum):
     trim = "trim"
 
 
@@ -5056,12 +4693,12 @@ class Transform36(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind64
+    kind: Kind59
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind65(Enum):
+class Kind60(Enum):
     video_segments = "video-segments"
 
 
@@ -5071,18 +4708,18 @@ class Segment12(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform37(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind65
+    kind: Kind60
     segments: list[Segment12] = Field(..., max_length=24, min_length=1)
 
 
-class Kind66(Enum):
+class Kind61(Enum):
     crop = "crop"
 
 
@@ -5090,7 +4727,7 @@ class Transform38(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind66
+    kind: Kind61
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -5101,22 +4738,22 @@ class Items6(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind63
-    mediaType: MediaType14
+    kind: Kind58
+    mediaType: MediaType11
     pendingUploadId: UUID
     mediaFitMode: Optional[MediaFitMode] = None
     transform: Optional[Union[Transform36, Transform37, Transform38]] = None
 
 
-class Kind67(Enum):
+class Kind62(Enum):
     upload = "upload"
 
 
-class MediaType15(Enum):
+class MediaType12(Enum):
     video = "video"
 
 
-class Kind68(Enum):
+class Kind63(Enum):
     trim = "trim"
 
 
@@ -5124,12 +4761,12 @@ class Transform39(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind68
+    kind: Kind63
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind69(Enum):
+class Kind64(Enum):
     video_segments = "video-segments"
 
 
@@ -5139,18 +4776,18 @@ class Segment13(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform40(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind69
+    kind: Kind64
     segments: list[Segment13] = Field(..., max_length=24, min_length=1)
 
 
-class Kind70(Enum):
+class Kind65(Enum):
     crop = "crop"
 
 
@@ -5158,7 +4795,7 @@ class Transform41(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind70
+    kind: Kind65
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -5169,8 +4806,8 @@ class Items7(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind67
-    mediaType: MediaType15
+    kind: Kind62
+    mediaType: MediaType12
     muxUploadId: str
     mediaFitMode: Optional[MediaFitMode] = None
     transform: Optional[Union[Transform39, Transform40, Transform41]] = None
@@ -5186,7 +4823,7 @@ class DraftMedia(BaseModel):
     )
 
 
-class Kind71(Enum):
+class Kind66(Enum):
     none = "none"
 
 
@@ -5194,10 +4831,10 @@ class PaidPreview7(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind71
+    kind: Kind66
 
 
-class Kind72(Enum):
+class Kind67(Enum):
     image = "image"
 
 
@@ -5205,11 +4842,11 @@ class PaidPreview8(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind72
+    kind: Kind67
     sourceAssetId: UUID
 
 
-class Kind73(Enum):
+class Kind68(Enum):
     video = "video"
 
 
@@ -5217,13 +4854,13 @@ class PaidPreview9(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind73
+    kind: Kind68
     sourceAssetId: UUID
     startMillis: Optional[conint(ge=0, le=43200000)] = None
     durationMillis: conint(ge=500, le=43200000)
 
 
-class Kind74(Enum):
+class Kind69(Enum):
     image = "image"
 
 
@@ -5231,10 +4868,10 @@ class StagedPreview(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind74
+    kind: Kind69
 
 
-class Kind75(Enum):
+class Kind70(Enum):
     video = "video"
 
 
@@ -5242,7 +4879,7 @@ class StagedPreview1(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind75
+    kind: Kind70
     startMillis: Optional[conint(ge=0, le=43200000)] = None
     durationMillis: conint(ge=500, le=43200000)
 
@@ -5289,7 +4926,7 @@ class Action5(Enum):
     post = "post"
 
 
-class Kind76(Enum):
+class Kind71(Enum):
     none = "none"
 
 
@@ -5297,10 +4934,10 @@ class PaidPreview10(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind76
+    kind: Kind71
 
 
-class Kind77(Enum):
+class Kind72(Enum):
     image = "image"
 
 
@@ -5308,11 +4945,11 @@ class PaidPreview11(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind77
+    kind: Kind72
     sourceAssetId: UUID
 
 
-class Kind78(Enum):
+class Kind73(Enum):
     video = "video"
 
 
@@ -5320,7 +4957,7 @@ class PaidPreview12(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind78
+    kind: Kind73
     sourceAssetId: UUID
     startMillis: Optional[conint(ge=0, le=43200000)] = None
     durationMillis: conint(ge=500, le=43200000)
@@ -5380,11 +5017,11 @@ class Action7(Enum):
     edit_media = "edit_media"
 
 
-class Kind79(Enum):
+class Kind74(Enum):
     retained = "retained"
 
 
-class Kind80(Enum):
+class Kind75(Enum):
     trim = "trim"
 
 
@@ -5392,12 +5029,12 @@ class Transform42(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind80
+    kind: Kind75
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind81(Enum):
+class Kind76(Enum):
     video_segments = "video-segments"
 
 
@@ -5407,18 +5044,18 @@ class Segment14(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform43(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind81
+    kind: Kind76
     segments: list[Segment14] = Field(..., max_length=24, min_length=1)
 
 
-class Kind82(Enum):
+class Kind77(Enum):
     crop = "crop"
 
 
@@ -5426,7 +5063,7 @@ class Transform44(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind82
+    kind: Kind77
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -5437,17 +5074,17 @@ class Items8(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind79
+    kind: Kind74
     assetId: UUID
     transform: Optional[Union[Transform42, Transform43, Transform44]] = None
 
 
-class Kind83(Enum):
+class Kind78(Enum):
     draft = "draft"
     public_post = "public-post"
 
 
-class Kind84(Enum):
+class Kind79(Enum):
     trim = "trim"
 
 
@@ -5455,12 +5092,12 @@ class Transform45(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind84
+    kind: Kind79
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind85(Enum):
+class Kind80(Enum):
     video_segments = "video-segments"
 
 
@@ -5470,18 +5107,18 @@ class Segment15(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform46(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind85
+    kind: Kind80
     segments: list[Segment15] = Field(..., max_length=24, min_length=1)
 
 
-class Kind86(Enum):
+class Kind81(Enum):
     crop = "crop"
 
 
@@ -5489,7 +5126,7 @@ class Transform47(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind86
+    kind: Kind81
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -5500,21 +5137,21 @@ class Items9(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind83
+    kind: Kind78
     sourcePostId: UUID
     sourceAssetId: UUID
     transform: Optional[Union[Transform45, Transform46, Transform47]] = None
 
 
-class Kind87(Enum):
+class Kind82(Enum):
     upload = "upload"
 
 
-class MediaType16(Enum):
+class MediaType13(Enum):
     image = "image"
 
 
-class Kind88(Enum):
+class Kind83(Enum):
     trim = "trim"
 
 
@@ -5522,12 +5159,12 @@ class Transform48(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind88
+    kind: Kind83
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind89(Enum):
+class Kind84(Enum):
     video_segments = "video-segments"
 
 
@@ -5537,18 +5174,18 @@ class Segment16(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform49(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind89
+    kind: Kind84
     segments: list[Segment16] = Field(..., max_length=24, min_length=1)
 
 
-class Kind90(Enum):
+class Kind85(Enum):
     crop = "crop"
 
 
@@ -5556,7 +5193,7 @@ class Transform50(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind90
+    kind: Kind85
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -5567,22 +5204,22 @@ class Items10(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind87
-    mediaType: MediaType16
+    kind: Kind82
+    mediaType: MediaType13
     pendingUploadId: UUID
     mediaFitMode: Optional[MediaFitMode] = None
     transform: Optional[Union[Transform48, Transform49, Transform50]] = None
 
 
-class Kind91(Enum):
+class Kind86(Enum):
     upload = "upload"
 
 
-class MediaType17(Enum):
+class MediaType14(Enum):
     video = "video"
 
 
-class Kind92(Enum):
+class Kind87(Enum):
     trim = "trim"
 
 
@@ -5590,12 +5227,12 @@ class Transform51(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind92
+    kind: Kind87
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
 
 
-class Kind93(Enum):
+class Kind88(Enum):
     video_segments = "video-segments"
 
 
@@ -5605,18 +5242,18 @@ class Segment17(BaseModel):
     )
     startSeconds: confloat(ge=0.0)
     endSeconds: PositiveFloat
-    source: Optional[Source25] = None
+    source: Optional[Source12] = None
 
 
 class Transform52(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind93
+    kind: Kind88
     segments: list[Segment17] = Field(..., max_length=24, min_length=1)
 
 
-class Kind94(Enum):
+class Kind89(Enum):
     crop = "crop"
 
 
@@ -5624,7 +5261,7 @@ class Transform53(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind94
+    kind: Kind89
     x: confloat(ge=0.0, le=1.0)
     y: confloat(ge=0.0, le=1.0)
     width: confloat(ge=0.0, le=1.0)
@@ -5635,8 +5272,8 @@ class Items11(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind91
-    mediaType: MediaType17
+    kind: Kind86
+    mediaType: MediaType14
     muxUploadId: str
     mediaFitMode: Optional[MediaFitMode] = None
     transform: Optional[Union[Transform51, Transform52, Transform53]] = None
@@ -5652,7 +5289,7 @@ class DraftMedia1(BaseModel):
     )
 
 
-class Kind95(Enum):
+class Kind90(Enum):
     none = "none"
 
 
@@ -5660,10 +5297,10 @@ class PaidPreview13(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind95
+    kind: Kind90
 
 
-class Kind96(Enum):
+class Kind91(Enum):
     image = "image"
 
 
@@ -5671,11 +5308,11 @@ class PaidPreview14(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind96
+    kind: Kind91
     sourceAssetId: UUID
 
 
-class Kind97(Enum):
+class Kind92(Enum):
     video = "video"
 
 
@@ -5683,13 +5320,13 @@ class PaidPreview15(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind97
+    kind: Kind92
     sourceAssetId: UUID
     startMillis: Optional[conint(ge=0, le=43200000)] = None
     durationMillis: conint(ge=500, le=43200000)
 
 
-class Kind98(Enum):
+class Kind93(Enum):
     image = "image"
 
 
@@ -5697,10 +5334,10 @@ class StagedPreview2(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind98
+    kind: Kind93
 
 
-class Kind99(Enum):
+class Kind94(Enum):
     video = "video"
 
 
@@ -5708,7 +5345,7 @@ class StagedPreview3(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind99
+    kind: Kind94
     startMillis: Optional[conint(ge=0, le=43200000)] = None
     durationMillis: conint(ge=500, le=43200000)
 
@@ -5762,7 +5399,7 @@ class Action8(Enum):
     cancel = "cancel"
 
 
-class Kind100(Enum):
+class Kind95(Enum):
     none = "none"
 
 
@@ -5770,10 +5407,10 @@ class PaidPreview16(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind100
+    kind: Kind95
 
 
-class Kind101(Enum):
+class Kind96(Enum):
     image = "image"
 
 
@@ -5781,11 +5418,11 @@ class PaidPreview17(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind101
+    kind: Kind96
     sourceAssetId: UUID
 
 
-class Kind102(Enum):
+class Kind97(Enum):
     video = "video"
 
 
@@ -5793,7 +5430,7 @@ class PaidPreview18(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    kind: Kind102
+    kind: Kind97
     sourceAssetId: UUID
     startMillis: Optional[conint(ge=0, le=43200000)] = None
     durationMillis: conint(ge=500, le=43200000)
@@ -5831,7 +5468,7 @@ class ScheduleAccountDraftPostRequest(BaseModel):
     query: Query27
 
 
-class MediaType18(Enum):
+class MediaType15(Enum):
     image = "image"
     video = "video"
 
@@ -5849,7 +5486,7 @@ class Query28(BaseModel):
     )
     query: Optional[constr(max_length=200)] = None
     cursor: Optional[constr(max_length=256)] = None
-    mediaType: Optional[MediaType18] = None
+    mediaType: Optional[MediaType15] = None
     paidBundle: Optional[PaidBundle] = None
     videoAttachmentTargetId: Optional[UUID] = None
 
@@ -5888,7 +5525,7 @@ class ListAccountPostAttachmentCandidatesRequest(BaseModel):
     query: Query29
 
 
-class MediaType19(Enum):
+class MediaType16(Enum):
     video = "video"
 
 
@@ -5901,7 +5538,7 @@ class Query30(BaseModel):
     )
     query: Optional[constr(max_length=200)] = None
     cursor: Optional[constr(max_length=1024)] = None
-    mediaType: Optional[MediaType19] = None
+    mediaType: Optional[MediaType16] = None
     excludePostIds: Optional[constr(max_length=2048)] = None
 
 
@@ -6608,7 +6245,7 @@ class MaxCreationFundingLimit(BaseModel):
     gemValueVersionId: UUID
 
 
-class Source38(BaseModel):
+class Source25(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
@@ -6693,7 +6330,7 @@ class Body53(BaseModel):
     maxCreationFundingGems: Optional[conint(ge=1, le=2147483647)] = None
     maxCreationFundingLimit: Optional[MaxCreationFundingLimit] = None
     everyRemixQualifies: Optional[bool] = False
-    sources: list[Source38] = Field(..., max_length=50, min_length=1)
+    sources: list[Source25] = Field(..., max_length=50, min_length=1)
     creationBudgetGems: conint(ge=0, le=2147483647)
     expirationDate: date
     rewardCapabilities: RewardCapabilities
@@ -6797,7 +6434,7 @@ class Patch(BaseModel):
     maxCreationFundingGems: Optional[conint(ge=1, le=2147483647)] = None
     maxCreationFundingLimit: Optional[MaxCreationFundingLimit] = None
     metadata: Optional[Metadata] = None
-    sources: Optional[list[Source38]] = Field(None, max_length=50)
+    sources: Optional[list[Source25]] = Field(None, max_length=50)
     preference: Optional[Preference] = None
     rewardCapabilities: Optional[RewardCapabilities1] = None
 
@@ -7596,6 +7233,162 @@ class GetAccountGenerationCapabilitiesResponse(BaseModel):
     video: list[VideoItem]
 
 
+class Type4(Enum):
+    post_image = "post_image"
+
+
+class Usage2(Enum):
+    public_post_reference = "public_post_reference"
+
+
+class Source27(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Type4
+    postId: UUID
+    position: conint(ge=0)
+    assetId: Optional[UUID] = None
+    usage: Optional[Usage2] = None
+
+
+class Type5(Enum):
+    post_video_frame = "post_video_frame"
+
+
+class Source28(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Type5
+    postId: UUID
+    position: conint(ge=0)
+    assetId: UUID
+    usage: Optional[Usage2] = None
+    frameTimeSeconds: confloat(ge=0.0)
+
+
+class Type6(Enum):
+    post_video = "post_video"
+
+
+class Kind98(Enum):
+    window = "window"
+
+
+class VideoSelection(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind98
+    startMillis: conint(ge=0)
+    endMillis: PositiveInt
+
+
+class Source29(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Type6
+    postId: UUID
+    position: conint(ge=0)
+    assetId: Optional[UUID] = None
+    usage: Optional[Usage2] = None
+    videoSelection: VideoSelection
+
+
+class Type7(Enum):
+    uploaded_asset = "uploaded_asset"
+
+
+class MediaType17(Enum):
+    image = "image"
+    video = "video"
+
+
+class Kind99(Enum):
+    frame = "frame"
+
+
+class VideoSelection1(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind99
+    frameTimeSeconds: confloat(ge=0.0)
+
+
+class Kind100(Enum):
+    window = "window"
+
+
+class VideoSelection2(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind100
+    startMillis: conint(ge=0)
+    endMillis: PositiveInt
+
+
+class Source30(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Type7
+    assetId: UUID
+    pendingUploadId: UUID
+    mediaType: MediaType17
+    videoSelection: Optional[Union[VideoSelection1, VideoSelection2]] = None
+
+
+class Type8(Enum):
+    media_asset = "media_asset"
+
+
+class Kind101(Enum):
+    frame = "frame"
+
+
+class VideoSelection3(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind101
+    frameTimeSeconds: confloat(ge=0.0)
+
+
+class Kind102(Enum):
+    window = "window"
+
+
+class VideoSelection4(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    kind: Kind102
+    startMillis: conint(ge=0)
+    endMillis: PositiveInt
+
+
+class Source31(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Type8
+    assetId: UUID
+    videoSelection: Optional[Union[VideoSelection3, VideoSelection4]] = None
+
+
+class CreatorGenerationReference(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    id: str = Field(..., description="Stable Draft media ID")
+    captionLabel: Optional[str] = None
+    source: Union[Source27, Source28, Source29, Source30, Source31]
+
+
 class MediaLocator(RootModel[Union[DirectImageLocator, ExpiringMediaLocator]]):
     root: Union[DirectImageLocator, ExpiringMediaLocator] = Field(
         ...,
@@ -7676,6 +7469,92 @@ class SoulUpdateAcceptedResponse(BaseModel):
     operation: Operation
 
 
+class ProductGenerateRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    version: Version
+    safetyClass: Optional[SafetyClass] = None
+    outputOwner: OutputOwner
+    prompt: str
+    controls: Union[Controls, Controls1, Controls2]
+    references: list[CreatorGenerationReference] = Field(..., max_length=3)
+    upfrontPricingAuthorization: Optional[dict[str, Any]] = Field(
+        None,
+        description="Opaque canonical pricing response authorization; round-trip unchanged.",
+    )
+    expectedCommercialCommitment: Optional[dict[str, Any]] = None
+    refinementActionId: Optional[UUID] = None
+    refinementPreparationId: Optional[UUID] = None
+    postMode: Optional[PostMode] = Field(
+        None,
+        description="Authored publication choice. Use draft for a private QA or deferred-publication request. Reuse the same selected mode in pricing and launch.",
+    )
+    anatomyAssist: Optional[bool] = Field(
+        None,
+        description="Optional RED-only anatomy assist selection. The recognized host and current product admission own availability.",
+    )
+    retryParentRequestId: Optional[UUID] = Field(
+        None,
+        description="Exact retained prior generation request identifier for an intentional retry. Server revalidates the original media and selected publication mode.",
+    )
+    referenceMediaPreflight: Optional[ReferenceMediaPreflight] = Field(
+        None,
+        description="Opaque locator returned by prepareAccountPostGenerationReferences; round-trip unchanged. The server verifies the reference package.",
+    )
+    retailConsentQuoteId: Optional[UUID] = Field(
+        None,
+        description="Current ordinary retail quote ID returned by preparePostGeneration. Use with the returned pricingActionId and a distinct launch Idempotency-Key. Legacy opaque upfrontPricingAuthorization is a separate supported handoff.",
+    )
+    pricingActionId: Optional[UUID] = Field(
+        None,
+        description="Exact pricingActionId returned alongside retailConsentQuoteId. This is the original pricing UUID, not the distinct launch Idempotency-Key.",
+    )
+    ordinaryRetailConsent: Optional[OrdinaryRetailConsent] = Field(
+        None,
+        description="Ordinary direct retail consent to exact server-projected price and terms. Omit retailConsentQuoteId, pricingActionId, upfrontPricingAuthorization, expectedCommercialCommitment and refinement identifiers when using this mode. Server recomputes and authorizes terms before accepting.",
+    )
+
+
+class ProductGeneratePricingRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    version: Version
+    safetyClass: Optional[SafetyClass] = None
+    outputOwner: OutputOwner
+    prompt: str
+    controls: Union[Controls3, Controls4, Controls5]
+    references: list[CreatorGenerationReference] = Field(..., max_length=3)
+    upfrontPricingAuthorization: Optional[dict[str, Any]] = Field(
+        None,
+        description="Opaque canonical pricing response authorization; round-trip unchanged.",
+    )
+    expectedCommercialCommitment: Optional[dict[str, Any]] = None
+    refinementActionId: Optional[UUID] = None
+    refinementPreparationId: Optional[UUID] = None
+    pricingActionId: Optional[UUID] = Field(
+        None,
+        description="Bound to UUID Idempotency-Key by the authenticated dispatcher. Omit or send the identical UUID; retain for quote retries.",
+    )
+    postMode: Optional[PostMode] = Field(
+        None,
+        description="Authored publication choice. Use draft for a private QA or deferred-publication request. Reuse the same selected mode in pricing and launch.",
+    )
+    anatomyAssist: Optional[bool] = Field(
+        None,
+        description="Optional RED-only anatomy assist selection. The recognized host and current product admission own availability.",
+    )
+    retryParentRequestId: Optional[UUID] = Field(
+        None,
+        description="Exact retained prior generation request identifier for an intentional retry. Server revalidates the original media and selected publication mode.",
+    )
+    referenceMediaPreflight: Optional[ReferenceMediaPreflight] = Field(
+        None,
+        description="Opaque locator returned by prepareAccountPostGenerationReferences; round-trip unchanged. The server verifies the reference package.",
+    )
+
+
 class CreatorGemSpendEntry(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
@@ -7723,6 +7602,33 @@ class CreatorPerformanceGraph(BaseModel):
     granularity: str
     earningsUnavailableReason: Optional[str] = None
     points: list[CreatorPerformanceGraphPoint]
+
+
+class Body23(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    version: Version2
+    references: list[CreatorGenerationReference] = Field(..., max_length=3)
+    outputOwnerEntityId: Optional[UUID] = None
+    receipt: Optional[dict[str, Any]] = Field(
+        None,
+        description="Opaque exact canonical reference-preflight receipt, including pending locators where returned.",
+    )
+    mode: Optional[Mode1] = None
+    retainedOriginalRequestId: Optional[UUID] = None
+    retryIntent: Optional[RetryIntent] = None
+
+
+class PrepareAccountPostGenerationReferencesRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    body: Body23 = Field(
+        ...,
+        description="Unmodified canonical reference-preflight body. The existing handler owns input parsing, preparation versus read semantics, authorization, safety and receipt validation. A supplied receipt is re-read and never starts another classification.",
+    )
+    query: Optional[dict[str, Any]] = None
 
 
 class CreatorPerformancePayload(BaseModel):

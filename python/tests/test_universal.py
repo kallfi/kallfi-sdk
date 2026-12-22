@@ -615,3 +615,77 @@ def test_finite_post_attachment_webp_sync_and_async_on_both_surfaces():
         asyncio.run(verify_async())
         expected = f"https://kallfi.{domain}/api/v1/account/actions/getAccountPostAttachmentImage"
         assert calls == [expected] * 4
+
+
+@pytest.mark.parametrize("source_type", ["uploaded_asset", "media_asset"])
+@pytest.mark.parametrize("selection", [
+    {"kind": "window", "startMillis": 1000, "endMillis": 6000},
+    {"kind": "frame", "frameTimeSeconds": 1.5},
+    None,
+])
+def test_video_reference_selection_preserved_in_typed_requests(source_type, selection):
+    from kallfi.models import (
+        PrepareAccountPostGenerationReferencesRequest,
+        ProductGeneratePricingRequest,
+        ProductGenerateRequest,
+    )
+
+    asset_id = "f4711975-a61a-4ab8-a80c-23bf7e222a21"
+    upload_id = "e9e4d466-31ec-46d9-af1e-280859a1aab1"
+    request_id = "6cbd69fe-3521-4f67-af2e-27d1c12158c7"
+    source = {"type": source_type, "assetId": asset_id}
+    if source_type == "uploaded_asset":
+        source.update(pendingUploadId=upload_id, mediaType="video")
+    if selection is not None:
+        source["videoSelection"] = selection
+    references = [{"id": "draft-reference", "source": source}]
+    image = selection is not None and selection["kind"] == "frame"
+    inputs = {
+        "version": 3,
+        "outputOwner": {"entityId": None},
+        "prompt": "Synthetic reference fixture",
+        "controls": {
+            "modality": "image" if image else "video",
+            "quality": "regular",
+            "durationSeconds": None if image else 5,
+        },
+        "references": references,
+        "postMode": "draft",
+    }
+    preflight = {"body": {"version": 1, "references": references}}
+    launch = dict(inputs, retailConsentQuoteId=upload_id, pricingActionId=asset_id)
+    refusal_code = (
+        "generation_reference_preflight_selection_invalid" if selection is None
+        else "generation_reference_preflight_stale"
+    )
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        if len(bodies) == 3:
+            return httpx.Response(409, headers={"x-request-id": request_id}, json={
+                "error": {"code": refusal_code, "request_id": "stale-id"},
+            })
+        return httpx.Response(200, json={})
+
+    with httpx.Client(
+        base_url="https://api.kallfi.com", transport=httpx.MockTransport(handler)
+    ) as client:
+        sdk = Kallfi(api_key="fixture-secret", http_client=client)
+        sdk.call(
+            "prepareAccountPostGenerationReferences",
+            body=PrepareAccountPostGenerationReferencesRequest.model_validate(preflight),
+            idempotency_key=asset_id,
+        )
+        sdk.call(
+            "preparePostGeneration", body=ProductGeneratePricingRequest.model_validate(inputs),
+            idempotency_key=upload_id,
+        )
+        with pytest.raises(KallfiAPIError) as caught:
+            sdk.call("generatePost", body=ProductGenerateRequest.model_validate(launch),
+                     idempotency_key=request_id)
+        error = caught.value
+        assert (error.status, error.code, error.request_id) == (
+            409, refusal_code, request_id,
+        )
+    assert bodies == [preflight, inputs, launch]

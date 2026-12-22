@@ -188,3 +188,51 @@ test('finite Post attachment image operation uses the same bounded WebP transpor
     assert.equal(calls,2);
   }
 });
+
+test('video references retain explicit frame or window and omission across all generation stages', async () => {
+  const assetId = 'f4711975-a61a-4ab8-a80c-23bf7e222a21';
+  const uploadId = 'e9e4d466-31ec-46d9-af1e-280859a1aab1';
+  const requestId = '6cbd69fe-3521-4f67-af2e-27d1c12158c7';
+  const uploaded = { type: 'uploaded_asset', assetId, pendingUploadId: uploadId, mediaType: 'video' } as const;
+  const media = { type: 'media_asset', assetId } as const;
+  for (const source of [uploaded, media]) {
+    for (const selection of [
+      { kind: 'window', startMillis: 1000, endMillis: 6000 },
+      { kind: 'frame', frameTimeSeconds: 1.5 },
+      undefined,
+    ] as const) {
+      const references = [{ id: 'draft-reference', source: {
+        ...source, ...(selection === undefined ? {} : { videoSelection: selection }),
+      } }] satisfies import('../dist/generated.js').CreatorGenerationReference[];
+      const inputs = {
+        version: 3,
+        outputOwner: { entityId: null },
+        prompt: 'Synthetic reference fixture',
+        controls: selection?.kind === 'frame'
+          ? { modality: 'image', quality: 'regular', durationSeconds: null }
+          : { modality: 'video', quality: 'regular', durationSeconds: 5 },
+        references, postMode: 'draft',
+      } satisfies import('../dist/generated.js').ProductGeneratePricingRequest;
+      const preflight = { body: { version: 1, references } } satisfies import('../dist/generated.js').PrepareAccountPostGenerationReferencesRequest;
+      const launch = { ...inputs, retailConsentQuoteId: uploadId, pricingActionId: assetId } satisfies import('../dist/generated.js').ProductGenerateRequest;
+      const refusalCode = selection === undefined
+        ? 'generation_reference_preflight_selection_invalid'
+        : 'generation_reference_preflight_stale';
+      const bodies: unknown[] = [];
+      const client = new Kallfi({ apiKey: 'fixture-secret', fetch: async (_url, init) => {
+        bodies.push(JSON.parse(init!.body as string));
+        return bodies.length === 3
+          ? new Response(JSON.stringify({ error: { code: refusalCode, request_id: 'stale-id' } }), {
+              status: 409, headers: { 'content-type': 'application/json', 'x-request-id': requestId },
+            })
+          : json();
+      } });
+      await client.operation('prepareAccountPostGenerationReferences', { body: preflight }, { idempotencyKey: assetId });
+      await client.operation('preparePostGeneration', { body: inputs }, { idempotencyKey: uploadId });
+      await assert.rejects(client.operation('generatePost', { body: launch }, { idempotencyKey: requestId }),
+        error => error instanceof KallfiApiError && error.status === 409
+          && error.code === refusalCode && error.requestId === requestId);
+      assert.deepEqual(bodies, [preflight, inputs, launch]);
+    }
+  }
+});

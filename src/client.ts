@@ -302,7 +302,11 @@ function apiResponseError(
   // Nested canonical envelopes retain precedence; never expose human prose/details.
   const code =
     safeErrorCode(value?.code) ?? safeErrorCode(root?.code) ?? safeErrorCode(envelope) ?? "http_error";
-  const id = typeof value?.request_id === "string" ? responseToken(value.request_id) : metadata.requestId;
+  const validRequestId = (candidate: unknown): string | undefined =>
+    typeof candidate === "string" && !candidate.includes(apiKey)
+      ? responseToken(candidate)
+      : undefined;
+  const id = validRequestId(metadata.requestId) ?? validRequestId(value?.request_id);
   const outcomeValue = value?.outcome ?? root?.outcome;
   const outcome =
     outcomeValue === "mutation_outcome_unknown" || outcomeValue === "read_projection_unavailable"
@@ -316,7 +320,7 @@ function apiResponseError(
     recovery: projectRecovery(root, metadata.status, code, apiKey, context),
     code,
     message: `Kallfi API request failed (${metadata.status})`,
-    request_id: id && !id.includes(apiKey) ? id : undefined,
+    request_id: id,
     retry_after: metadata.retryAfter,
     outcome,
     reconciliationRequired: typeof reconciliation === "boolean" ? reconciliation : undefined,

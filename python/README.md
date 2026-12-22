@@ -171,6 +171,12 @@ admission = client.call(
 
 Retain the returned receipt unchanged. Pending admission requires the canonical receipt read mode; it is not accepted admission or generation completion. The operation does not launch generation and requires the matching main API release.
 
+### Video reference selections
+
+Use the same canonical reference IDs, source locators and optional `videoSelection` in preflight, pricing and launch. Uploaded and media assets accept a frame (`kind: "frame"`, `frameTimeSeconds`) for image output or a window (`kind: "window"`, integer `startMillis` and `endMillis`) for video output. A window selects the full source when its duration is at most 5000 ms, or exactly 5000 ms for longer sources. Omission means the full canonical video clip only when it is at most 5000 ms. An omitted selection and an explicit window have distinct binding identities. Keep the original selection unchanged throughout preflight, pricing and generation.
+
+A refusal preserves the finite API error code and authoritative `X-Request-Id` response header when present, for correlating the rejected request. A missing header falls back to a valid canonical error-envelope request ID.
+
 ### Pending reference receipt recovery
 
 SDK 0.3.7 exposes canonical HTTP 409 pending reference preparation through `KallfiAPIError.reference_preflight`. Only the typed pending state and exact validated receipt are retained. Explicitly read the same locator with unchanged reference and owner scope; pending grants no admission and causes no automatic preparation retry or generation. Ordinary error handling and exclusion of arbitrary details remain unchanged.

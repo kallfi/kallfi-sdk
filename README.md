@@ -76,6 +76,12 @@ Retain the returned receipt unchanged. A pending response is not accepted refere
 
 For ordinary retail Post generation, keep the exact returned `retailConsentQuoteId` and `pricingActionId` from `preparePostGeneration`. Send both to `generatePost` with the same quoted generation inputs, including `postMode`, and a distinct launch idempotency UUID. Omit null legacy quote fields. The server verifies the quote, reference receipt and current commercial terms before admission.
 
+### Video reference selections
+
+Use the same canonical reference IDs, source locators and optional `videoSelection` in preflight, pricing and launch. Uploaded and media assets accept a frame (`kind: "frame"`, `frameTimeSeconds`) for image output or a window (`kind: "window"`, integer `startMillis` and `endMillis`) for video output. A window selects the full source when its duration is at most 5000 ms, or exactly 5000 ms for longer sources. Omission means the full canonical video clip only when it is at most 5000 ms. An omitted selection and an explicit window have distinct binding identities. Keep the original selection unchanged throughout preflight, pricing and generation.
+
+A refusal preserves the finite API error code and authoritative `X-Request-Id` response header when present, for correlating the rejected request. A missing header falls back to a valid canonical error-envelope request ID.
+
 ### Pending reference receipt recovery
 
 SDK 0.3.7 retains a narrowly typed `KallfiApiError.referencePreflight` on canonical HTTP 409 pending reference preparation. It contains only `referenceSafetyState: "pending"` and the validated version/package/fingerprint receipt. Preserve that locator and explicitly call the same operation in read mode with unchanged references and owner scope. Pending is not accepted admission, and the SDK never retries preparation or launches generation. Other error bodies, arbitrary details and malformed receipts remain excluded.
